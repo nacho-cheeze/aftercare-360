@@ -1,0 +1,571 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Help & Guide â€” AfterCare 360</title>
+    <meta name="description"
+        content="Learn how to use AfterCare 360 to monitor your recovery at home. Step-by-step guides, safety information, and answers to your questions." />
+    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/help.css" />
+</head>
+
+<body>
+
+    <!-- â”€â”€ Navbar â”€â”€ -->
+    <nav id="navbar" class="scrolled">
+        <a href="index.html" class="nav-logo">
+            <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+            <span>AfterCare<span style="color:var(--color-primary)">360</span></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="watch-os.html">My Recovery</a></li>
+            <li><a href="doctor-dashboard.html">Doctor Dashboard</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="watch-os.html" class="btn-primary">ðŸ‘¤ My Recovery</a>
+        </div>
+        <button id="menu-toggle">â˜°</button>
+    </nav>
+    <div id="mobile-menu">
+        <a href="index.html">Home</a>
+        <a href="watch-os.html">My Recovery</a>
+        <a href="doctor-dashboard.html">Doctor Dashboard</a>
+    </div>
+
+    <main class="help-page">
+
+        <!-- â”€â”€ Hero â”€â”€ -->
+        <div class="help-hero">
+            <div class="container">
+                <div class="section-label" style="margin:0 auto 1rem">ðŸ¤ Patient Support Center</div>
+                <h1>We're Here to <span class="text-gradient">Help You Heal.</span></h1>
+                <p>AfterCare 360 is designed to be simple. This guide explains everything you need to know â€” no
+                    technical knowledge required.</p>
+            </div>
+        </div>
+
+        <!-- â”€â”€ Accessibility Bar â”€â”€ -->
+        <div class="container" style="padding:0.5rem 1.5rem">
+            <div class="accessibility-bar">
+                <label>Accessibility:</label>
+                <button class="acc-btn" id="toggle-large-text">Aa Large Text</button>
+                <button class="acc-btn" id="toggle-high-contrast">â—‘ High Contrast</button>
+                <button class="acc-btn" id="toggle-simple-lang">ðŸ’¬ Simple Language</button>
+            </div>
+        </div>
+
+        <div class="help-layout">
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <!-- SECTION 1: WALKTHROUGH                          -->
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div class="help-section reveal">
+                <div class="help-section-title">
+                    <span class="section-icon">ðŸ‘£</span>
+                    Your Step-by-Step Guide
+                </div>
+
+                <div class="walkthrough-wrapper glass">
+                    <!-- Progress -->
+                    <div class="step-progress-bar">
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span id="step-counter">Step 1 of 6</span>
+                    </div>
+
+                    <!-- Step 1: Daily Check-In -->
+                    <div class="walkthrough-step">
+                        <div class="step-header">
+                            <div class="step-number">1</div>
+                            <h3 class="step-title">Your Daily Check-In</h3>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-text">
+                                <p
+                                    data-simple="Every morning, tap the big button that says 'Daily Check-In'. It only takes 2 minutes.">
+                                    Each morning, open your AfterCare 360 patient portal and tap the <strong>Daily
+                                        Check-In</strong> button. This simple 2-minute process helps your doctor know
+                                    exactly how you're feeling today â€” without a phone call.
+                                </p>
+                                <ul>
+                                    <li>Rate your pain level on a scale of 0â€“10</li>
+                                    <li>Describe your ability to move around</li>
+                                    <li>Answer a few short questions about your wound</li>
+                                    <li>Add any extra notes if you need to</li>
+                                </ul>
+                                <p data-simple="After you finish, the AI reads your answers and tells your doctor right away."
+                                    style="margin-top:0.75rem">
+                                    Once submitted, our AI immediately analyzes your responses and updates your recovery
+                                    score. Your doctor is notified automatically if anything needs attention.
+                                </p>
+                            </div>
+                            <div class="step-visual">ðŸ“</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Wound Scan -->
+                    <div class="walkthrough-step">
+                        <div class="step-header">
+                            <div class="step-number">2</div>
+                            <h3 class="step-title">Wound Scan</h3>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-text">
+                                <p
+                                    data-simple="Tap 'Wound Scan'. The app will check your wound area and show you if everything looks okay.">
+                                    The <strong>Wound Scan</strong> feature uses AI to evaluate your wound's condition
+                                    based on your reported symptoms. You don't need a camera â€” simply answer questions
+                                    about what you can see.
+                                </p>
+                                <ul>
+                                    <li>Answer questions about redness, swelling, and warmth</li>
+                                    <li>Indicate if you notice any discharge</li>
+                                    <li>The AI classifies your wound as Healing, At-Risk, or Needs Attention</li>
+                                    <li>Results are immediately shared with your care team</li>
+                                </ul>
+                                <p data-simple="The AI will give you a result in seconds. Green means good. If it says red, call your doctor."
+                                    style="margin-top:0.75rem">
+                                    A progress bar shows the AI analysis in real time. Your result appears within
+                                    seconds with a clear, color-coded status.
+                                </p>
+                            </div>
+                            <div class="step-visual">ðŸ”¬</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Recovery Score -->
+                    <div class="walkthrough-step">
+                        <div class="step-header">
+                            <div class="step-number">3</div>
+                            <h3 class="step-title">Your Recovery Score</h3>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-text">
+                                <p
+                                    data-simple="Your score is a number from 0 to 100. The higher the number, the better you are doing.">
+                                    Your <strong>Recovery Score</strong> is a number from 0 to 100 that shows how well
+                                    your body is healing. It is calculated by the AI using six important health
+                                    measurements combined together.
+                                </p>
+                                <ul>
+                                    <li><strong>80â€“100:</strong> Excellent â€” healing is going very well</li>
+                                    <li><strong>60â€“79:</strong> Good â€” minor things being monitored</li>
+                                    <li><strong>45â€“59:</strong> Moderate â€” your doctor has been notified</li>
+                                    <li><strong>Below 45:</strong> Attention needed â€” care team alerted</li>
+                                </ul>
+                                <p data-simple="Your score goes up as you get better. This is normal and expected."
+                                    style="margin-top:0.75rem">
+                                    Your score is recalculated every time you submit a check-in. As you heal, your score
+                                    should gradually increase over 2â€“8 weeks depending on your procedure.
+                                </p>
+                            </div>
+                            <div class="step-visual">ðŸ“Š</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Risk Colors -->
+                    <div class="walkthrough-step">
+                        <div class="step-header">
+                            <div class="step-number">4</div>
+                            <h3 class="step-title">Understanding the Colors</h3>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-text">
+                                <p data-simple="The color next to your name tells you how your recovery is going.">
+                                    The <strong>risk color</strong> next to your score gives you a quick, at-a-glance
+                                    understanding of your current recovery status. Here is what each color means:
+                                </p>
+                                <div class="risk-demo" style="margin-top:1rem">
+                                    <div class="risk-color-block rc-green">ðŸŸ¢ &nbsp; Green â€” Recovery is going very
+                                        well. Keep it up!</div>
+                                    <div class="risk-color-block rc-yellow">ðŸŸ¡ &nbsp; Yellow â€” A few things need
+                                        watching. Doctor notified.</div>
+                                    <div class="risk-color-block rc-red">ðŸ”´ &nbsp; Red â€” Immediate attention needed.
+                                        Call care team.</div>
+                                </div>
+                            </div>
+                            <div class="step-visual" style="flex-direction:column;gap:0.5rem;font-size:2rem">
+                                ðŸŸ¢<br>ðŸŸ¡<br>ðŸ”´</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Recovery Journey -->
+                    <div class="walkthrough-step">
+                        <div class="step-header">
+                            <div class="step-number">5</div>
+                            <h3 class="step-title">Your Recovery Journey</h3>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-text">
+                                <p
+                                    data-simple="Recovery takes time. The app tracks your progress every day and shows your doctor how you are doing.">
+                                    Recovery is a journey, not a single event. AfterCare 360 tracks your progress
+                                    <strong>every single day</strong> and shows your doctor a 7-day trend chart â€” so
+                                    they can see patterns, not just single readings.
+                                </p>
+                                <ul>
+                                    <li>Your progress is tracked on a chart you can see any time</li>
+                                    <li>The AI predicts your estimated recovery completion date</li>
+                                    <li>Missing a check-in is noted, but never penalized harshly</li>
+                                    <li>Your doctor reviews your progress at scheduled appointments</li>
+                                </ul>
+                                <p data-simple="Try to do your check-in every day. Even if it is a bad day, it is okay to say so."
+                                    style="margin-top:0.75rem">
+                                    Consistency with daily check-ins gives the AI the best data to support your recovery
+                                    and keep your care team informed.
+                                </p>
+                            </div>
+                            <div class="step-visual">ðŸ“ˆ</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6: When to Seek Care -->
+                    <div class="walkthrough-step">
+                        <div class="step-header">
+                            <div class="step-number">6</div>
+                            <h3 class="step-title">When to Seek Urgent Care</h3>
+                        </div>
+                        <div class="step-content">
+                            <div class="step-text">
+                                <p
+                                    data-simple="Go to hospital or call your doctor right away if you feel any of these things.">
+                                    While AfterCare 360 monitors you continuously, <strong>some symptoms require you to
+                                        seek help immediately</strong>. Do not wait for the next check-in if you
+                                    experience any of the following:
+                                </p>
+                                <ul>
+                                    <li>Temperature above 38.5Â°C (101.3Â°F)</li>
+                                    <li>Difficulty breathing or chest tightness</li>
+                                    <li>Wound that is spreading red, hot, or has pus</li>
+                                    <li>Severe pain not relieved by your medication</li>
+                                    <li>Leg pain with swelling (possible blood clot)</li>
+                                    <li>Feeling faint, confused, or very unwell</li>
+                                </ul>
+                                <p data-simple="Your safety comes first. If something feels very wrong, go to the hospital."
+                                    style="margin-top:0.75rem">
+                                    Your safety is always the priority. The AfterCare 360 system is a support tool â€” it
+                                    does not replace emergency care. When in doubt, call your care team.
+                                </p>
+                            </div>
+                            <div class="step-visual">ðŸš¨</div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="step-nav">
+                        <div class="narration-wrap">
+                            <button id="narration-btn">ðŸ”Š Hear Explanation</button>
+                            <button id="narration-stop">â¹ Stop</button>
+                        </div>
+                        <div class="step-nav-btns">
+                            <button class="btn-ghost" id="step-prev" disabled>â† Back</button>
+                            <button class="btn-primary" id="step-next">Next â†’</button>
+                        </div>
+                    </div>
+
+                    <!-- Completion -->
+                    <div id="walkthrough-complete">
+                        <div class="complete-icon">ðŸŽ‰</div>
+                        <h3>You're All Set!</h3>
+                        <p>You've completed the AfterCare 360 guide. Your care team is monitoring you every day. Just
+                            keep doing your daily check-ins and reach out if anything feels off.</p>
+                        <a href="watch-os.html" class="btn-primary" style="margin-top:1rem">Go to My Recovery â†’</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <!-- SECTION 2: RISK COLOR GUIDE                      -->
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div class="help-section reveal">
+                <div class="help-section-title"><span class="section-icon">ðŸš¦</span> Your Color Guide</div>
+                <div class="risk-guide">
+                    <div class="risk-guide-card">
+                        <div class="risk-guide-dot rg-green"></div>
+                        <div>
+                            <div class="risk-guide-label" style="color:var(--color-green)">Green â€” All Clear</div>
+                            <div class="risk-guide-desc">Your recovery is going well. Continue your daily check-ins,
+                                take your medication as prescribed, and attend your scheduled physiotherapy or follow-up
+                                appointments. No immediate action needed.</div>
+                        </div>
+                    </div>
+                    <div class="risk-guide-card">
+                        <div class="risk-guide-dot rg-yellow"></div>
+                        <div>
+                            <div class="risk-guide-label" style="color:var(--color-yellow)">Yellow â€” Stay Aware</div>
+                            <div class="risk-guide-desc">Your readings have triggered a monitoring alert. Your doctor
+                                has been automatically notified. You don't need to panic â€” just monitor how you feel. If
+                                things worsen, your care team will reach out. Continue check-ins as normal.</div>
+                        </div>
+                    </div>
+                    <div class="risk-guide-card">
+                        <div class="risk-guide-dot rg-red"></div>
+                        <div>
+                            <div class="risk-guide-label" style="color:var(--color-red)">Red â€” Contact Your Care Team
+                            </div>
+                            <div class="risk-guide-desc">Your data shows signs that need immediate medical attention.
+                                Your care team has already been alerted automatically. Please contact your doctor or
+                                emergency contact now. Do not wait. If you feel unwell, go to the hospital.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <!-- SECTION 3: FAQ                                  -->
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div class="help-section reveal">
+                <div class="help-section-title"><span class="section-icon">â“</span> Frequently Asked Questions</div>
+                <div class="faq-list">
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>Is my health data secure and private?</span>
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            Yes. All data submitted through AfterCare 360 is encrypted using industry-standard AES-256
+                            encryption during transmission and at rest. Your information is never shared with third
+                            parties or advertisers. Only your assigned care team â€” your doctor, surgeon, and designated
+                            nurses â€” have access to your recovery data. You have full rights to your own information at
+                            any time.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>How accurate is the AI? Can I trust it?</span>
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            The AfterCare 360 AI is built using established clinical thresholds based on post-surgical
+                            care guidelines. It analyzes six key indicators â€” temperature, heart rate, oxygen levels,
+                            blood pressure, pain, and wound condition â€” using medically validated thresholds. While it
+                            provides highly accurate risk assessments, it is designed to support â€” not replace â€” your
+                            care team. All critical alerts are reviewed by your doctor before any action is taken.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>What if I miss a daily check-in?</span>
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            Missing one check-in is okay! The system will log it and gently remind you the next day. If
+                            you miss two or more consecutive check-ins, your care team will be automatically notified so
+                            they can reach out to make sure you're okay. We understand that recovery days can be tough â€”
+                            the system is built with compassion, not judgment.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>Can my doctor see everything I submit?</span>
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            Yes. Your assigned doctor and care team can see all your submitted check-ins, recovery
+                            scores, wound assessments, and trend charts in real time through their secure dashboard.
+                            This is intentional â€” the more your care team knows, the better they can help you. Your
+                            information is only visible to your specific care team. No other patients or healthcare
+                            workers can see your data.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>What does the recovery score actually measure?</span>
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            The recovery score (0 to 100) is calculated from six weighted indicators: body temperature
+                            (18%), heart rate (15%), blood oxygen level (20%), blood pressure (12%), pain level (15%),
+                            and wound condition (20%). These weights are based on their clinical significance to
+                            post-operative outcomes. Each indicator is compared against established safe ranges, and a
+                            weighted average produces your final score.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>Do I need a special device or internet?</span>
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            AfterCare 360 works on any modern smartphone or tablet with a web browser. No special app
+                            download is required. You will need an internet connection to submit check-ins, but if
+                            you're offline, the system will store your check-in locally and sync it when you reconnect.
+                            A wearable monitoring band may be provided by your hospital for automatic vital signs
+                            tracking.
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            <span>What happens if the app shows a red alert for me?</span>
+                            <span class="faq-icon">+</span>
+                        </div>
+                        <div class="faq-answer">
+                            If your score drops into the red zone, three things happen automatically: (1) your doctor
+                            receives an immediate alert notification, (2) the system logs the event with the specific
+                            readings that triggered it, and (3) you receive a clear, calm message on your screen
+                            explaining what to do. Your care team will contact you, but if you feel very unwell before
+                            they reach you, please call your emergency contact or go to the nearest hospital.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <!-- SECTION 4: SAFETY GUIDANCE                      -->
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div class="help-section reveal">
+                <div class="help-section-title"><span class="section-icon">ðŸ›¡ï¸</span> Safety Guidance</div>
+
+                <div class="safety-cards">
+                    <div class="safety-card">
+                        <div class="safety-icon">ðŸŒ¡ï¸</div>
+                        <div>
+                            <div class="safety-title">High Fever</div>
+                            <div class="safety-summary">If your temperature is 38.5Â°C (101.3Â°F) or higher â€” seek care
+                                immediately.</div>
+                            <div class="safety-detail">
+                                <p style="margin-top:0.75rem">A high fever after surgery is one of the most important
+                                    warning signs. It may indicate an infection, which can progress quickly. Do not take
+                                    paracetamol and wait â€” contact your doctor immediately or go to the emergency room.
+                                    The AfterCare 360 system will have already alerted your care team if your
+                                    temperature was recorded during a check-in.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="safety-card">
+                        <div class="safety-icon">ðŸ©¸</div>
+                        <div>
+                            <div class="safety-title">Wound Changes</div>
+                            <div class="safety-summary">Increasing redness, swelling, pus, or an opening wound requires
+                                prompt attention.</div>
+                            <div class="safety-detail">
+                                <p style="margin-top:0.75rem">Some mild redness around a fresh surgical wound is normal
+                                    in the first few days. However, if the redness is spreading, if you notice yellow or
+                                    green discharge, if the wound feels very hot, or if the wound appears to be opening
+                                    â€” these are signs of infection. Contact your care team the same day. If you also
+                                    have a fever, go to the hospital.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="safety-card">
+                        <div class="safety-icon">ðŸ’¨</div>
+                        <div>
+                            <div class="safety-title">Breathing Difficulty</div>
+                            <div class="safety-summary">Any chest pain, tightness, or shortness of breath is an
+                                emergency. Call 112 immediately.</div>
+                            <div class="safety-detail">
+                                <p style="margin-top:0.75rem">Difficulty breathing after surgery can indicate a serious
+                                    complication such as a pulmonary embolism (blood clot in the lungs). This is a
+                                    medical emergency. Do not try to manage this at home. Call the emergency services
+                                    (112 or your local emergency number) right away and tell them you are a recent
+                                    surgery patient.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="safety-card">
+                        <div class="safety-icon">ðŸ¦µ</div>
+                        <div>
+                            <div class="safety-title">Leg Pain or Swelling</div>
+                            <div class="safety-summary">Pain or swelling in one leg â€” especially below the knee â€” may
+                                indicate a blood clot.</div>
+                            <div class="safety-detail">
+                                <p style="margin-top:0.75rem">Deep vein thrombosis (DVT) is a blood clot in the legs
+                                    that can occur after surgery, especially for those with limited mobility. Signs
+                                    include calf pain, swelling, redness, or warmth in one leg. This requires same-day
+                                    medical evaluation. Contact your hospital or go to the emergency department.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Panel -->
+                <div id="emergency-panel">
+                    <div class="emergency-title">ðŸš¨ Emergency Contact</div>
+                    <div class="emergency-number">112</div>
+                    <div class="emergency-sub">National Emergency Line â€” Available 24/7 across Nigeria and most
+                        countries</div>
+                    <div style="margin-top:1rem;font-size:0.82rem;color:var(--color-text-sub)">Your doctor and emergency
+                        contact number are listed in your discharge paperwork. Always keep them accessible.</div>
+                </div>
+            </div>
+
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <!-- SECTION 5: QUICK REFERENCE CARDS                -->
+            <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+            <div class="help-section reveal">
+                <div class="help-section-title"><span class="section-icon">ðŸ’¡</span> Quick Reference</div>
+                <div class="info-card-grid">
+                    <div class="info-card">
+                        <div class="info-card-icon">â°</div>
+                        <div class="info-card-title">Best Time to Check In</div>
+                        <div class="info-card-body">Do your daily check-in in the morning, after you've had a chance to
+                            assess how you feel. This gives the AI your most accurate daily reading and helps your
+                            doctor start the day informed.</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon">ðŸ’Š</div>
+                        <div class="info-card-title">Medications & Pain</div>
+                        <div class="info-card-body">Always take medications as prescribed. When rating your pain level
+                            during check-in, rate it <em>before</em> taking your pain medication for the most accurate
+                            reading. Report any side effects to your doctor.</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon">ðŸ¤¸</div>
+                        <div class="info-card-title">Moving Around</div>
+                        <div class="info-card-body">Gentle movement, as advised by your care team, is important for
+                            recovery. Log your mobility honestly in your check-ins. Your physiotherapy progress is
+                            tracked as part of your recovery score.</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="info-card-icon">ðŸ˜´</div>
+                        <div class="info-card-title">Rest & Sleep</div>
+                        <div class="info-card-body">Adequate rest is essential for healing. If you're experiencing
+                            significant difficulty sleeping due to pain or discomfort, mention it in the notes section
+                            of your next check-in so your care team is aware.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /help-layout -->
+    </main>
+
+    <!-- â”€â”€ Floating Help Button â”€â”€ -->
+    <button id="help-float-btn" aria-label="Emergency info">ðŸ†˜</button>
+
+    <!-- â”€â”€ Footer â”€â”€ -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-logo">AfterCare<span style="color:var(--color-primary)">360</span></div>
+            <p style="margin-bottom:0.5rem">This help guide is for informational support only. Always follow your
+                doctor's advice.</p>
+            <p>Â© 2026 AfterCare 360 | <a href="watch-os.html">Patient Portal</a> | <a href="index.html">Home</a>
+            </p>
+        </div>
+    </footer>
+
+    <div id="toast"></div>
+
+    <script src="js/sound-engine.js"></script>
+    <script src="js/help-system.js"></script>
+</body>
+
+</html>

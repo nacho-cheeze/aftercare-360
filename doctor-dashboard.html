@@ -1,0 +1,509 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clinical Dashboard &mdash; AfterCare 360</title>
+    <meta name="description"
+        content="Secure clinical monitoring dashboard for post-surgical patient recovery. AfterCare 360." />
+    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/doctor.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <!-- ════ SIDEBAR ════ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">A</div>
+                <div class="brand-text">
+                    <span class="brand-name">AfterCare</span>
+                    <span class="brand-sub">360 Clinical</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">MAIN MENU</div>
+                <a href="#" class="sidebar-link active" data-view="dashboard" onclick="switchView('dashboard', this)">
+                    <span class="link-icon">📊</span>
+                    <span class="link-label">Dashboard</span>
+                </a>
+                <a href="#" class="sidebar-link" data-view="patients" onclick="switchView('patients', this)">
+                    <span class="link-icon">👥</span>
+                    <span class="link-label">Patients</span>
+                </a>
+                <a href="#" class="sidebar-link" data-view="alerts" onclick="switchView('alerts', this)">
+                    <span class="link-icon">🔔</span>
+                    <span class="link-label">Alerts</span>
+                    <span class="link-badge" id="alert-badge">0</span>
+                </a>
+                <a href="#" class="sidebar-link" data-view="analytics" onclick="switchView('analytics', this)">
+                    <span class="link-icon">📈</span>
+                    <span class="link-label">Analytics</span>
+                </a>
+                <a href="#" class="sidebar-link" data-view="settings" onclick="switchView('settings', this)">
+                    <span class="link-icon">⚙️</span>
+                    <span class="link-label">Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="nav-section-label">PATIENT ACCESS</div>
+                <a href="watch-os.html" class="sidebar-link">
+                    <span class="link-icon">⌚</span>
+                    <span class="link-label">Patient View</span>
+                </a>
+                <a href="index.html" class="sidebar-link">
+                    <span class="link-icon">🏠</span>
+                    <span class="link-label">Home</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ════ MAIN WORKSPACE ════ -->
+        <div class="workspace">
+
+            <!-- ── Topbar ── -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div class="topbar-title" id="view-title">Dashboard Overview</div>
+                    <div class="topbar-breadcrumb">AfterCare 360 &rsaquo; <span id="view-breadcrumb">Dashboard</span>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="topbar-search">
+                        <span>🔍</span>
+                        <input type="text" id="global-search" placeholder="Search patients, alerts..."
+                            autocomplete="off">
+                    </div>
+                    <div class="topbar-indicator">
+                        <div class="pulse-dot"></div>
+                        <span>System Active</span>
+                    </div>
+                    <div class="topbar-clock" id="live-time"></div>
+                    <div class="topbar-role">Doctor</div>
+                </div>
+            </header>
+
+            <!-- ── Alert Banner (injected by JS) ── -->
+            <div id="doctor-alert-banner"></div>
+
+            <!-- ════ VIEWS ════ -->
+            <div class="views-container">
+
+                <!-- VIEW: DASHBOARD -->
+                <div class="view active" id="view-dashboard">
+
+                    <!-- Metrics Row -->
+                    <div class="metrics-strip">
+                        <div class="metric-tile metric-blue">
+                            <div class="metric-tile-icon">👥</div>
+                            <div class="metric-tile-body">
+                                <div class="metric-tile-label">Live Patients</div>
+                                <div class="metric-tile-value" id="stat-patient-count">—</div>
+                            </div>
+                        </div>
+                        <div class="metric-tile metric-red">
+                            <div class="metric-tile-icon">🚨</div>
+                            <div class="metric-tile-body">
+                                <div class="metric-tile-label">Active Alerts</div>
+                                <div class="metric-tile-value" id="stat-alert-count">—</div>
+                            </div>
+                        </div>
+                        <div class="metric-tile metric-green">
+                            <div class="metric-tile-icon">💚</div>
+                            <div class="metric-tile-body">
+                                <div class="metric-tile-label">Avg Recovery Score</div>
+                                <div class="metric-tile-value" id="stat-avg-score">—</div>
+                            </div>
+                        </div>
+                        <div class="metric-tile metric-yellow">
+                            <div class="metric-tile-icon">✅</div>
+                            <div class="metric-tile-body">
+                                <div class="metric-tile-label">Stable Patients</div>
+                                <div class="metric-tile-value" id="stat-stable-count">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Dashboard Grid -->
+                    <div class="dash-grid">
+
+                        <!-- COLUMN LEFT: Patient List -->
+                        <div class="dash-col-left">
+                            <div class="card patient-list-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Patient Risk List</h3>
+                                    <div class="legend-row">
+                                        <span class="legend-pill pill-red">Critical</span>
+                                        <span class="legend-pill pill-yellow">Monitor</span>
+                                        <span class="legend-pill pill-green">Stable</span>
+                                    </div>
+                                </div>
+                                <div class="card-filter">
+                                    <input type="text" id="patient-search" placeholder="Search patients..."
+                                        autocomplete="off">
+                                    <select id="filter-risk" class="filter-sel">
+                                        <option value="all">Risk: All</option>
+                                        <option value="red">Critical</option>
+                                        <option value="yellow">Caution</option>
+                                        <option value="green">Stable</option>
+                                    </select>
+                                    <select id="filter-surgery" class="filter-sel">
+                                        <option value="all">Surgery: All</option>
+                                    </select>
+                                </div>
+                                <div class="patient-list-head">
+                                    <span>Patient / Procedure</span>
+                                    <span>Score</span>
+                                </div>
+                                <div class="patient-list-body" id="patient-list"></div>
+                            </div>
+                        </div>
+
+                        <!-- COLUMN CENTER: Charts + Patient Detail -->
+                        <div class="dash-col-center">
+                            <!-- Recovery Trend -->
+                            <div class="card trend-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">📈 7-Day Recovery Trend</h3>
+                                    <div class="period-btns">
+                                        <button class="period-btn active" data-period="7">7D</button>
+                                        <button class="period-btn" data-period="30">30D</button>
+                                    </div>
+                                </div>
+                                <div class="trend-chart-wrap">
+                                    <canvas id="trend-chart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Patient Overview Panel -->
+                            <div class="card detail-card" id="patient-detail">
+                                <div class="card-title">Patient Overview</div>
+                                <div class="empty-hint">← Select a patient from the list to view their clinical record.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COLUMN RIGHT: Actions + Alerts -->
+                        <div class="dash-col-right">
+                            <!-- Doctor Actions -->
+                            <div class="card actions-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">⚡ Quick Actions</h3>
+                                </div>
+                                <div class="action-btns">
+                                    <button class="act-btn act-primary"
+                                        onclick="showToast('Message sent to selected patient')">📨 Message
+                                        Patient</button>
+                                    <button class="act-btn" onclick="showToast('Follow-up scheduled')">📅 Schedule
+                                        Follow-up</button>
+                                    <button class="act-btn" onclick="showToast('Prescription request submitted')">💊
+                                        Adjust Medication</button>
+                                    <button class="act-btn act-danger" onclick="showToast('Emergency team notified')">🚨
+                                        Alert Care Team</button>
+                                </div>
+                            </div>
+
+                            <!-- Alerts Card -->
+                            <div class="card alerts-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">🔔 System Alerts</h3>
+                                    <button class="ack-all-btn" onclick="acknowledgeAll()">Ack All</button>
+                                </div>
+                                <div class="alerts-list" id="alerts-list">
+                                    <div class="alert-row alert-critical">
+                                        <span class="alert-row-icon">🚨</span>
+                                        <div class="alert-row-body">
+                                            <div class="alert-row-title">Nalwanga Queen – BP Spike</div>
+                                            <div class="alert-row-time">2 min ago</div>
+                                        </div>
+                                        <button class="ack-btn" onclick="ackAlert(this)">Ack</button>
+                                    </div>
+                                    <div class="alert-row alert-caution">
+                                        <span class="alert-row-icon">⚠️</span>
+                                        <div class="alert-row-body">
+                                            <div class="alert-row-title">Musoke Ethan – Late Check-In</div>
+                                            <div class="alert-row-time">14 min ago</div>
+                                        </div>
+                                        <button class="ack-btn" onclick="ackAlert(this)">Ack</button>
+                                    </div>
+                                    <div class="alert-row alert-caution">
+                                        <span class="alert-row-icon">⚠️</span>
+                                        <div class="alert-row-body">
+                                            <div class="alert-row-title">Kiggundu Moses – Temp Elevated</div>
+                                            <div class="alert-row-time">1 hr ago</div>
+                                        </div>
+                                        <button class="ack-btn" onclick="ackAlert(this)">Ack</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- end .dash-grid -->
+
+                    <!-- Row: AI Summary + Wound Timeline -->
+                    <div class="bottom-grid bottom-grid-2col">
+                        <div class="card" id="ai-summary">
+                            <div class="card-title">🤖 Clinical Summary</div>
+                            <div class="empty-hint">Select a patient to view clinical summary.</div>
+                        </div>
+                        <div class="card" id="wound-timeline">
+                            <div class="card-title">🩺 Wound Progression</div>
+                            <div class="empty-hint">Select a patient to view wound timeline.</div>
+                        </div>
+                    </div>
+
+                    <!-- Score Comparison Chart (hidden, fulfils existing JS) -->
+                    <div style="display:none"><canvas id="benchmark-chart"></canvas></div>
+
+                </div><!-- end #view-dashboard -->
+
+                <!-- VIEW: PATIENTS (shows focused patient list) -->
+                <div class="view" id="view-patients">
+                    <div class="view-header-row">
+                        <h2>All Patients</h2>
+                        <p class="view-sub">Click any patient to open their full record in the Dashboard.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-filter">
+                            <input type="text" id="patients-search-full" placeholder="Search patients…"
+                                autocomplete="off">
+                            <select class="filter-sel">
+                                <option>Risk: All</option>
+                                <option>Critical</option>
+                                <option>Caution</option>
+                                <option>Stable</option>
+                            </select>
+                        </div>
+                        <div class="patient-list-head">
+                            <span>Patient / Procedure</span>
+                            <span>Score</span>
+                        </div>
+                        <div class="patient-list-body" id="patient-list-full"></div>
+                    </div>
+                </div>
+
+                <!-- VIEW: ALERTS -->
+                <div class="view" id="view-alerts">
+                    <div class="view-header-row">
+                        <h2>All System Alerts</h2>
+                        <button class="act-btn act-primary" onclick="acknowledgeAll()">Acknowledge All</button>
+                    </div>
+                    <div class="card">
+                        <div class="alerts-list" id="alerts-list-full">
+                            <div class="alert-row alert-critical">
+                                <span class="alert-row-icon">🚨</span>
+                                <div class="alert-row-body">
+                                    <div class="alert-row-title">Nalwanga Queen – Blood Pressure Spike (160/95)</div>
+                                    <div class="alert-row-time">2 minutes ago · Auto-escalated to Dr. Nakato</div>
+                                </div>
+                                <button class="ack-btn" onclick="ackAlert(this)">Acknowledge</button>
+                            </div>
+                            <div class="alert-row alert-caution">
+                                <span class="alert-row-icon">⚠️</span>
+                                <div class="alert-row-body">
+                                    <div class="alert-row-title">Musoke Ethan – Missed 12-hour Check-In</div>
+                                    <div class="alert-row-time">14 minutes ago</div>
+                                </div>
+                                <button class="ack-btn" onclick="ackAlert(this)">Acknowledge</button>
+                            </div>
+                            <div class="alert-row alert-caution">
+                                <span class="alert-row-icon">⚠️</span>
+                                <div class="alert-row-body">
+                                    <div class="alert-row-title">Kiggundu Moses – Temperature Elevated (38.2°C)</div>
+                                    <div class="alert-row-time">1 hour ago</div>
+                                </div>
+                                <button class="ack-btn" onclick="ackAlert(this)">Acknowledge</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: ANALYTICS -->
+                <div class="view" id="view-analytics">
+                    <div class="view-header-row">
+                        <h2>Analytics Overview</h2>
+                    </div>
+                    <div class="analytics-grid">
+                        <div class="card analytics-auto-card" id="automation-panel-analytics">
+                            <!-- populated by JS -->
+                        </div>
+                        <div class="card analytics-chart-card">
+                            <div class="card-header">
+                                <h3 class="card-title">📊 Patient Score Distribution</h3>
+                            </div>
+                            <div class="analytics-chart-wrap">
+                                <canvas id="benchmark-chart-analytics"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: SETTINGS -->
+                <div class="view" id="view-settings">
+                    <div class="view-header-row">
+                        <h2>Settings</h2>
+                    </div>
+                    <div class="card settings-card">
+                        <h3 class="settings-section-title">Display Preferences</h3>
+                        <div class="settings-row">
+                            <label>Alert Sound</label>
+                            <select class="filter-sel">
+                                <option>Enabled</option>
+                                <option>Disabled</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Default Sort</label>
+                            <select class="filter-sel">
+                                <option>By Risk (Critical First)</option>
+                                <option>By Name</option>
+                                <option>By Score</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <label>Auto-refresh Rate</label>
+                            <select class="filter-sel">
+                                <option>30 seconds</option>
+                                <option>60 seconds</option>
+                                <option>Manual</option>
+                            </select>
+                        </div>
+                        <h3 class="settings-section-title" style="margin-top:1.5rem">Navigation</h3>
+                        <div class="settings-row">
+                            <a href="index.html" class="act-btn act-primary"
+                                style="text-decoration:none;display:inline-block">🏠 Return to Main Site</a>
+                            <a href="watch-os.html" class="act-btn"
+                                style="text-decoration:none;display:inline-block;margin-left:10px">⌚ Patient Portal</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- end .views-container -->
+        </div><!-- end .workspace -->
+    </div><!-- end .app-shell -->
+
+    <div id="toast"></div>
+
+    <script src="js/data-store.js"></script>
+    <script src="js/ai-engine.js"></script>
+    <script src="js/sound-engine.js"></script>
+    <script src="js/doctor-app.js"></script>
+    <script>
+        // ─── View Switcher ────────────────────────────────────────────
+        function switchView(viewId, linkEl) {
+            // Deactivate all views
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            // Activate target view
+            const target = document.getElementById('view-' + viewId);
+            if (target) target.classList.add('active');
+            if (linkEl) linkEl.classList.add('active');
+
+            // Update topbar title
+            const titles = {
+                dashboard: 'Dashboard Overview',
+                patients: 'All Patients',
+                alerts: 'System Alerts',
+                analytics: 'Analytics',
+                settings: 'Settings'
+            };
+            document.getElementById('view-title').textContent = titles[viewId] || 'Dashboard Overview';
+            document.getElementById('view-breadcrumb').textContent = titles[viewId] || 'Dashboard';
+            return false;
+        }
+
+        // ─── Alert Actions ─────────────────────────────────────────────
+        function ackAlert(btn) {
+            const row = btn.closest('.alert-row');
+            if (row) {
+                row.style.opacity = '0.35';
+                row.style.pointerEvents = 'none';
+                btn.textContent = '✓';
+            }
+        }
+
+        function acknowledgeAll() {
+            document.querySelectorAll('.alert-row').forEach(row => {
+                row.style.opacity = '0.35';
+                row.style.pointerEvents = 'none';
+                const btn = row.querySelector('.ack-btn');
+                if (btn) btn.textContent = '✓';
+            });
+            showToast('All alerts acknowledged');
+        }
+
+        // ─── Toast ─────────────────────────────────────────────────────
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.className = 'show';
+            setTimeout(() => t.className = '', 3000);
+        }
+
+        // ─── Live Clock ────────────────────────────────────────────────
+        (function tick() {
+            const now = new Date();
+            const el = document.getElementById('live-time');
+            if (el) {
+                el.textContent = now.toLocaleTimeString('en-GB', { hour12: false }) +
+                    ' · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            }
+            setTimeout(tick, 1000);
+        })();
+
+        // ─── Chart defaults ────────────────────────────────────────────
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+            Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(10,14,26,0.95)';
+        }
+
+        // ─── Dynamic stat placeholders (overridden by doctor-app.js) ──
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = window.AC360_DATA;
+            if (!data) return;
+            const patients = data.patients;
+            const criticals = patients.filter(p => p.currentRisk === 'red').length;
+            const stable = patients.filter(p => p.currentRisk === 'green').length;
+            const avg = Math.round(patients.reduce((s, p) => s + p.recoveryScore, 0) / patients.length);
+
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            set('stat-patient-count', patients.length);
+            set('stat-alert-count', criticals);
+            set('stat-avg-score', avg);
+            set('stat-stable-count', stable);
+            set('alert-badge', criticals);
+
+            // Populate patients view full list (mirrors main list after render)
+            setTimeout(() => {
+                const src = document.getElementById('patient-list');
+                const dest = document.getElementById('patient-list-full');
+                if (src && dest) dest.innerHTML = src.innerHTML;
+            }, 600);
+        });
+
+        // ─── Risk filter ───────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('filter-risk')?.addEventListener('change', function () {
+                const val = this.value;
+                document.querySelectorAll('#patient-list .patient-item').forEach(item => {
+                    if (val === 'all') { item.style.display = ''; return; }
+                    const hasRisk = item.classList.contains('risk-' + val);
+                    item.style.display = hasRisk ? '' : 'none';
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

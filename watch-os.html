@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Monitor — AfterCare 360</title>
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/watch.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            background: #0B0D12 !important;
+        }
+
+        #navbar {
+            background: rgba(11, 13, 18, 0.97) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+        }
+
+        #navbar.scrolled {
+            background: rgba(11, 13, 18, 0.98) !important;
+        }
+
+        .nav-logo {
+            color: #f1f5f9 !important;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        .nav-links a:hover {
+            color: #fff !important;
+        }
+
+        /* Recovery Score Explanation */
+        .score-explain {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 1.25rem;
+        }
+
+        .score-explain-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255, 255, 255, 0.4);
+            margin-bottom: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .score-components {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .score-comp-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .score-comp-name {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.6);
+            width: 130px;
+            flex-shrink: 0;
+        }
+
+        .score-comp-bar-track {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .score-comp-bar {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 1s ease;
+        }
+
+        .score-comp-weight {
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            color: rgba(255, 255, 255, 0.35);
+            width: 36px;
+            text-align: right;
+        }
+
+        .score-comp-status {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .score-legend {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.85rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+        }
+
+        .score-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .score-legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Emergency Modal */
+        #emergency-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: rgba(5, 9, 18, 0.93);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .emergency-card {
+            background: #141721;
+            max-width: 440px;
+            width: 100%;
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.15);
+        }
+
+        .emergency-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .emergency-icon {
+            font-size: 2rem;
+        }
+
+        .emergency-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #f87171;
+        }
+
+        .emergency-sub {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.45);
+            margin-top: 2px;
+        }
+
+        .emergency-status {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+            padding: 0.85rem 1rem;
+            background: rgba(239, 68, 68, 0.07);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 10px;
+        }
+
+        .emergency-status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .est-icon {
+            font-size: 0.9rem;
+        }
+
+        .est-sent {
+            color: #4ade80;
+        }
+
+        .est-pending {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .est-loading {
+            color: #38bdf8;
+        }
+
+        #sos-explanation {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #f1f5f9;
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            resize: none;
+            line-height: 1.5;
+        }
+
+        #sos-explanation::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        #sos-explanation:focus {
+            outline: none;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .emergency-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .sos-cancel {
+            flex: 1;
+            padding: 0.7rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .sos-confirm {
+            flex: 2;
+            padding: 0.7rem;
+            border-radius: 8px;
+            background: #dc2626;
+            border: none;
+            color: #fff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .sos-confirm:hover {
+            background: #b91c1c;
+        }
+
+        /* Check-in required badge */
+        .ci-required {
+            color: #f87171;
+            font-size: 0.68rem;
+            margin-left: 3px;
+        }
+
+        .ci-field-error {
+            border-color: rgba(239, 68, 68, 0.5) !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="scrolled">
+        <a href="index.html" class="nav-logo" style="color:#f1f5f9">
+            <img src="assets/logo.png" alt="Logo" style="width:28px;height:28px;border-radius:6px"
+                onerror="this.style.display='none'">
+            <span>AfterCare<span style="color:#38bdf8">360</span></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="doctor-dashboard.html">Doctor View</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="doctor-dashboard.html"
+                style="font-size:.8rem;padding:.45rem 1rem;border-radius:6px;background:#1e3a5f;color:#93c5fd;border:1px solid rgba(30,58,95,0.5);text-decoration:none">Doctor
+                View</a>
+        </div>
+        <button id="menu-toggle"
+            style="background:none;border:1px solid rgba(255,255,255,0.2);color:#fff;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:1rem">☰</button>
+    </nav>
+    <div id="mobile-menu">
+        <a href="index.html">Home</a>
+        <a href="doctor-dashboard.html">Doctor Dashboard</a>
+    </div>
+
+    <!-- Mode Banner -->
+    <div class="mode-banner">
+        <div class="mode-item mode-active" id="mode-recovery">
+            <span class="mode-dot mode-dot-recovery"></span>Recovery Mode
+        </div>
+        <span class="mode-arrow">→</span>
+        <div class="mode-item mode-inactive" id="mode-longterm">
+            <span class="mode-dot mode-dot-inactive"></span>Long-Term Health Mode
+        </div>
+        <button id="toggle-mode-btn"
+            style="margin-left:auto;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.5);font-size:0.72rem;cursor:pointer">View
+            Long-Term Health →</button>
+    </div>
+
+    <!-- 12-hr check-in reminder banner -->
+    <div id="checkin-reminder"
+        style="display:none;background:rgba(56,189,248,0.08);border-bottom:1px solid rgba(56,189,248,0.2);padding:0.6rem 1.5rem;text-align:center;font-size:0.82rem;color:#7dd3fc">
+        📋 <strong>Daily Check-In Due</strong> — It's been over 12 hours since your last check-in. Please take 2 minutes
+        to submit your morning report.
+        <button
+            onclick="document.getElementById('checkin-btn').click();document.getElementById('checkin-reminder').style.display='none'"
+            style="margin-left:1rem;padding:3px 12px;border-radius:999px;background:#38bdf8;color:#0a0f1e;border:none;font-size:0.78rem;font-weight:700;cursor:pointer">Submit
+            Now</button>
+    </div>
+
+    <main class="watch-page-shell">
+        <div class="watch-shell-layout">
+
+            <!-- WATCH FACE COLUMN -->
+            <div class="watch-face-column">
+                <div style="text-align:center">
+                    <p style="font-size:0.72rem;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px"
+                        id="wshell-procedure">—</p>
+                    <h2 style="font-size:1.1rem;font-weight:800;color:#f1f5f9" id="wshell-patient-name">—</h2>
+                    <p style="font-size:0.75rem;color:rgba(255,255,255,0.35)" id="wshell-day">—</p>
+                </div>
+
+                <!-- Test Demo Button -->
+                <a href="watch-demo.html" style="
+        display:flex;align-items:center;justify-content:center;gap:0.4rem;
+        padding:8px 20px;border-radius:999px;
+        background:linear-gradient(135deg,rgba(129,140,248,0.15),rgba(56,189,248,0.1));
+        border:1px solid rgba(129,140,248,0.3);
+        color:#a5b4fc;font-size:0.8rem;font-weight:700;
+        text-decoration:none;letter-spacing:0.04em;
+        transition:all 0.2s;
+      " onmouseover="this.style.background='linear-gradient(135deg,rgba(129,140,248,0.25),rgba(56,189,248,0.18))'"
+                    onmouseout="this.style.background='linear-gradient(135deg,rgba(129,140,248,0.15),rgba(56,189,248,0.1))'">
+                    ⌚ Test Demo
+                </a>
+
+                <!-- Watch Device -->
+                <div class="watch-device">
+                    <div class="watch-statusbar">
+                        <span id="watch-date-str">—</span>
+                        <span style="display:flex;align-items:center;gap:3px;font-size:0.6rem">
+                            <svg width="16" height="9" viewBox="0 0 16 9">
+                                <rect x="0" y="1" width="13" height="7" rx="1.5" stroke="rgba(255,255,255,0.4)"
+                                    stroke-width="1" fill="none" />
+                                <rect x="13.5" y="3" width="2" height="3" rx="1" fill="rgba(255,255,255,0.3)" />
+                                <rect x="1" y="2.5" width="9" height="4" rx="0.8" fill="#22c55e" />
+                            </svg>
+                            78%
+                        </span>
+                    </div>
+                    <div class="watch-time-main">
+                        <div id="watch-clock">20:33</div>
+                        <div class="watch-date">Wed, 25 Feb</div>
+                    </div>
+                    <div class="watch-ring-area">
+                        <svg class="watch-svg-ring" width="140" height="140" viewBox="0 0 140 140">
+                            <circle cx="70" cy="70" r="52" class="ring-bg-circle" />
+                            <circle cx="70" cy="70" r="52" id="watch-score-arc" stroke-dasharray="327"
+                                stroke-dashoffset="0" style="transform:rotate(-90deg);transform-origin:70px 70px" />
+                        </svg>
+                        <div class="ring-center">
+                            <span id="watch-score-num" style="font-size:1.5rem;font-weight:900;line-height:1">—</span>
+                            <span class="ring-center-label">Recovery</span>
+                        </div>
+                    </div>
+                    <div class="watch-vitals-row">
+                        <div class="watch-vital"><span class="watch-vital-icon">❤️</span><span
+                                class="watch-vital-val"><span id="wv-hr-sm">72</span></span><span
+                                class="watch-vital-label">bpm</span></div>
+                        <div class="watch-vital"><span class="watch-vital-icon">🌡️</span><span
+                                class="watch-vital-val"><span id="wv-temp-sm">36.8</span>°</span><span
+                                class="watch-vital-label">Temp</span></div>
+                        <div class="watch-vital"><span class="watch-vital-icon">👣</span><span
+                                class="watch-vital-val">3.2k</span><span class="watch-vital-label">Steps</span></div>
+                    </div>
+                    <div class="watch-status-row">
+                        <span class="watch-chip watch-chip-green" id="watch-risk-chip"><span
+                                class="watch-chip-dot"></span> Low Risk</span>
+                        <span
+                            style="font-size:0.55rem;color:rgba(255,255,255,0.3);font-family:var(--font-mono)">LIVE</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="watch-actions-row">
+                    <button id="checkin-btn" class="watch-action-btn watch-btn-primary">📝 Check-In</button>
+                    <button id="emergency-btn" class="watch-action-btn"
+                        style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.25);border-radius:999px;padding:8px 18px;font-size:.8rem;font-weight:600;cursor:pointer">🆘
+                        Emergency</button>
+                </div>
+            </div>
+
+            <!-- DATA PANELS -->
+            <div class="watch-data-column">
+
+                <!-- Vitals Detail -->
+                <div class="watch-panel">
+                    <div class="watch-panel-title">📡 Live Vitals</div>
+                    <div class="vitals-detail-grid">
+                        <div class="vital-detail-card"><span class="vdc-icon">❤️</span><span class="vdc-label">Heart
+                                Rate</span><span class="vdc-value" id="vdc-hr">—</span></div>
+                        <div class="vital-detail-card"><span class="vdc-icon">🌡️</span><span
+                                class="vdc-label">Temperature</span><span class="vdc-value" id="vdc-temp">—</span></div>
+                        <div class="vital-detail-card"><span class="vdc-icon">🫁</span><span
+                                class="vdc-label">SpO₂</span><span class="vdc-value" id="vdc-spo2">—</span></div>
+                        <div class="vital-detail-card"><span class="vdc-icon">💊</span><span class="vdc-label">Blood
+                                Pressure</span><span class="vdc-value" id="vdc-bp">—</span></div>
+                        <div class="vital-detail-card"><span class="vdc-icon">🩹</span><span class="vdc-label">Pain
+                                Level</span><span class="vdc-value" id="vdc-pain">—</span></div>
+                        <div class="vital-detail-card"><span class="vdc-icon">👣</span><span class="vdc-label">Daily
+                                Steps</span><span class="vdc-value" id="vdc-steps">—</span></div>
+                    </div>
+                </div>
+
+                <!-- Recovery Score Explanation -->
+                <div class="score-explain">
+                    <div class="score-explain-title">📊 How Your Recovery Score Works</div>
+                    <div class="score-components" id="score-breakdown">
+                        <!-- Injected by JS -->
+                    </div>
+                    <div class="score-legend">
+                        <div class="score-legend-item"><span class="score-legend-dot"
+                                style="background:#22c55e"></span>80–100: Excellent</div>
+                        <div class="score-legend-item"><span class="score-legend-dot"
+                                style="background:#38bdf8"></span>60–79: Good</div>
+                        <div class="score-legend-item"><span class="score-legend-dot"
+                                style="background:#eab308"></span>45–59: Moderate</div>
+                        <div class="score-legend-item"><span class="score-legend-dot"
+                                style="background:#ef4444"></span>Below 45: Urgent</div>
+                    </div>
+                    <p style="font-size:0.72rem;color:rgba(255,255,255,0.3);margin-top:0.6rem;line-height:1.6">
+                        Your score is updated automatically after each daily check-in. Six clinical indicators are
+                        measured and combined using weighted scoring. Consistent check-ins produce more accurate scores.
+                    </p>
+                </div>
+
+                <!-- Recovery Chart -->
+                <div class="watch-panel">
+                    <div class="watch-panel-title">📈 7-Day Recovery Trend</div>
+                    <div class="chart-container-os"><canvas id="recovery-chart-os"></canvas></div>
+                </div>
+
+                <!-- Weekly Summary -->
+                <div class="watch-panel">
+                    <div class="watch-panel-title">📋 Weekly Summary</div>
+                    <div id="watch-summary-panel">
+                        <div style="color:rgba(255,255,255,0.3);font-size:.85rem">Loading...</div>
+                    </div>
+                </div>
+
+                <!-- Long-term section (hidden by default) -->
+                <div id="longterm-section" style="display:none">
+                    <div class="watch-panel longterm-panel">
+                        <div class="watch-panel-title" style="color:#a5b4fc">🏃 Long-Term Health Mode</div>
+                        <p style="font-size:0.82rem;color:rgba(255,255,255,0.45);margin-bottom:1rem;line-height:1.6">
+                            Recovery complete. AfterCare 360 continues monitoring your long-term wellbeing.</p>
+                        <div id="longterm-data-panel"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ── Check-In Modal ── -->
+    <div id="checkin-modal">
+        <div class="modal-card">
+            <h2 class="modal-title">📋 Daily Check-In</h2>
+            <p class="modal-sub">All fields are required. Takes 2 minutes. Your doctor receives this automatically.</p>
+
+            <div class="form-group">
+                <label class="form-label">Pain Level <span class="ci-required">*</span> — <span
+                        id="ci-pain-display">3</span>/10</label>
+                <input type="range" id="ci-pain" class="form-input" min="0" max="10" value="3" style="padding:.3rem 0"
+                    oninput="document.getElementById('ci-pain-display').textContent=this.value">
+                <div
+                    style="display:flex;justify-content:space-between;font-size:.7rem;color:rgba(255,255,255,.3);margin-top:2px">
+                    <span>0 — No Pain</span><span>10 — Severe</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Mobility Today <span class="ci-required">*</span></label>
+                <select id="ci-mobility" class="form-select">
+                    <option value="">— Select —</option>
+                    <option value="full">Normal — Moving freely</option>
+                    <option value="limited">Limited — Some difficulty</option>
+                    <option value="minimal">Minimal — Mostly resting</option>
+                    <option value="none">Unable to move normally</option>
+                </select>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.85rem">
+                <div class="form-group" style="margin:0">
+                    <label class="form-label">Wound Redness <span class="ci-required">*</span></label>
+                    <select id="ci-redness" class="form-select">
+                        <option value="">— Select —</option>
+                        <option value="0">None</option>
+                        <option value="1">Mild</option>
+                        <option value="2">Moderate</option>
+                        <option value="3">Significant</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0">
+                    <label class="form-label">Swelling <span class="ci-required">*</span></label>
+                    <select id="ci-swelling" class="form-select">
+                        <option value="">— Select —</option>
+                        <option value="0">None</option>
+                        <option value="1">Mild</option>
+                        <option value="2">Moderate</option>
+                        <option value="3">Significant</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0">
+                    <label class="form-label">Wound Warmth <span class="ci-required">*</span></label>
+                    <select id="ci-warmth" class="form-select">
+                        <option value="">— Select —</option>
+                        <option value="0">Normal / Cool</option>
+                        <option value="1">Slightly Warm</option>
+                        <option value="2">Warm</option>
+                        <option value="3">Hot</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;padding-top:1.4rem">
+                    <label class="form-check" style="font-size:.82rem;cursor:pointer">
+                        <input type="checkbox" id="ci-discharge"> Discharge noticed
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-cancel" id="checkin-cancel">Cancel</button>
+                <button class="modal-submit" id="checkin-submit">Submit ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Emergency Modal ── -->
+    <div id="emergency-modal">
+        <div class="emergency-card">
+            <div class="emergency-header">
+                <span class="emergency-icon">🚨</span>
+                <div>
+                    <div class="emergency-title">Emergency Alert</div>
+                    <div class="emergency-sub">This will immediately notify your care team and dispatch emergency
+                        services.</div>
+                </div>
+            </div>
+            <div class="emergency-status" id="sos-status">
+                <div class="emergency-status-item est-pending" id="sos-s1"><span class="est-icon">⏳</span> Notifying
+                    care team…</div>
+                <div class="emergency-status-item est-pending" id="sos-s2"><span class="est-icon">⏳</span> Dispatching
+                    ambulance…</div>
+                <div class="emergency-status-item est-pending" id="sos-s3"><span class="est-icon">⏳</span> Alerting
+                    emergency contact…</div>
+            </div>
+            <label class="form-label"
+                style="font-size:0.72rem;font-weight:700;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:.4rem">
+                Briefly describe your emergency (optional):
+            </label>
+            <textarea id="sos-explanation" rows="3"
+                placeholder="e.g. I've fallen and can't get up, severe chest pain, difficulty breathing…"></textarea>
+            <div class="emergency-actions">
+                <button class="sos-cancel" id="sos-cancel">Cancel</button>
+                <button class="sos-confirm" id="sos-confirm">🆘 Confirm Emergency</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="js/data-store.js"></script>
+    <script src="js/ai-engine.js"></script>
+    <script src="js/sound-engine.js"></script>
+    <script src="js/watch-os-app.js"></script>
+    <script>
+        /* ── Recovery Score Breakdown ── */
+        document.addEventListener('DOMContentLoaded', () => {
+            const p = window.AC360_DATA?.patients?.find(p => p.id === window.AC360_DATA?.currentPatientId) || window.AC360_DATA?.patients?.[0];
+            if (!p) return;
+            const v = p.vitals;
+
+            // Populate vitals detail
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            set('vdc-hr', v.heartRate + ' bpm');
+            set('vdc-temp', v.temperature + '°C');
+            set('vdc-spo2', v.oxygenSaturation + '%');
+            set('vdc-bp', v.bloodPressure);
+            set('vdc-pain', v.painLevel + '/10');
+            set('vdc-steps', (3200 + Math.floor(Math.random() * 800)).toLocaleString());
+
+            // Score breakdown
+            const components = [
+                { name: 'Blood Oxygen (SpO₂)', weight: 20, value: v.oxygenSaturation, max: 100, safe: [95, 100], icon: '🫁' },
+                { name: 'Temperature', weight: 18, value: v.temperature, max: 40, safe: [36, 37.5], icon: '🌡️' },
+                { name: 'Heart Rate', weight: 15, value: v.heartRate, max: 120, safe: [60, 90], icon: '❤️' },
+                { name: 'Pain Level', weight: 15, value: v.painLevel, max: 10, safe: [0, 4], icon: '🩹', inverse: true },
+                { name: 'Wound Condition', weight: 20, value: 0, woundStage: p.woundStage, icon: '🔬' },
+                { name: 'Blood Pressure', weight: 12, value: 0, bp: v.bloodPressure, icon: '💊' }
+            ];
+
+            const breakdown = document.getElementById('score-breakdown');
+            if (!breakdown) return;
+
+            breakdown.innerHTML = components.map(c => {
+                let pct, status, color;
+
+                if (c.woundStage) {
+                    pct = { healing: 90, 'at-risk': 55, infected: 20 }[c.woundStage] || 50;
+                    status = { healing: '✓ Good', 'at-risk': '⚠ Monitor', infected: '🔴 Alert' }[c.woundStage] || '—';
+                    color = { healing: '#22c55e', 'at-risk': '#eab308', infected: '#ef4444' }[c.woundStage];
+                } else if (c.bp) {
+                    const sys = parseInt(c.bp.split('/')[0]);
+                    pct = sys <= 130 ? 90 : sys <= 145 ? 60 : 30;
+                    status = pct >= 80 ? '✓ Normal' : pct >= 55 ? '⚠ Elevated' : '🔴 High';
+                    color = pct >= 80 ? '#22c55e' : pct >= 55 ? '#eab308' : '#ef4444';
+                } else if (c.inverse) {
+                    pct = Math.round((1 - c.value / c.max) * 100);
+                    const inRange = c.value <= c.safe[1];
+                    status = inRange ? '✓ Managed' : '⚠ High';
+                    color = inRange ? '#22c55e' : '#eab308';
+                } else {
+                    const inRange = c.value >= c.safe[0] && c.value <= c.safe[1];
+                    pct = inRange ? 90 : c.value < c.safe[0] ? 50 : 60;
+                    status = inRange ? '✓ Normal' : '⚠ Monitor';
+                    color = inRange ? '#22c55e' : '#eab308';
+                }
+
+                const statusBg = color + '15';
+                return `
+      <div class="score-comp-row">
+        <span style="font-size:0.85rem;width:20px;flex-shrink:0">${c.icon}</span>
+        <span class="score-comp-name" style="font-size:0.72rem">${c.name}</span>
+        <div class="score-comp-bar-track">
+          <div class="score-comp-bar" style="width:${pct}%;background:${color}"></div>
+        </div>
+        <span class="score-comp-weight">${c.weight}%</span>
+        <span class="score-comp-status" style="background:${statusBg};color:${color};border:1px solid ${color}30">${status}</span>
+      </div>`;
+            }).join('');
+
+            /* ── 12-hr check-in reminder ── */
+            const history = window.AC360_DATA.checkInHistory?.[p.id] || [];
+            if (history.length > 0) {
+                const last = history[history.length - 1];
+                const now = new Date('2026-02-25T20:33:00');
+                // Simulate: if last check-in was morning only and it's been 12h → show banner
+                if (last.morning && !last.evening) {
+                    document.getElementById('checkin-reminder').style.display = 'block';
+                }
+            }
+
+            /* ── Emergency button ── */
+            document.getElementById('emergency-btn')?.addEventListener('click', () => {
+                const modal = document.getElementById('emergency-modal');
+                // Reset status
+                ['sos-s1', 'sos-s2', 'sos-s3'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) { el.className = 'emergency-status-item est-pending'; el.querySelector('.est-icon').textContent = '⏳'; }
+                });
+                document.getElementById('sos-explanation').value = '';
+                if (modal) modal.style.display = 'flex';
+            });
+
+            document.getElementById('sos-cancel')?.addEventListener('click', () => {
+                document.getElementById('emergency-modal').style.display = 'none';
+            });
+
+            document.getElementById('sos-confirm')?.addEventListener('click', () => {
+                const explanation = document.getElementById('sos-explanation').value.trim();
+                window.AC360_SOUND?.playAlert?.();
+
+                // Animate status items
+                const steps = [
+                    { id: 'sos-s1', delay: 200, text: 'Care team notified', icon: '✅' },
+                    { id: 'sos-s2', delay: 1100, text: 'Ambulance dispatched', icon: '🚑' },
+                    { id: 'sos-s3', delay: 2000, text: 'Emergency contact alerted', icon: '📞' }
+                ];
+
+                document.getElementById('sos-confirm').disabled = true;
+                document.getElementById('sos-confirm').textContent = 'Sending…';
+                document.getElementById('sos-cancel').disabled = true;
+
+                steps.forEach(s => {
+                    setTimeout(() => {
+                        const el = document.getElementById(s.id);
+                        if (el) {
+                            el.className = 'emergency-status-item est-loading';
+                            el.querySelector('.est-icon').textContent = '🔄';
+                            setTimeout(() => {
+                                el.className = 'emergency-status-item est-sent';
+                                el.querySelector('.est-icon').textContent = s.icon;
+                                el.querySelector('span:last-child').textContent = ' ' + s.text;
+                            }, 600);
+                        }
+                    }, s.delay);
+                });
+
+                setTimeout(() => {
+                    document.getElementById('emergency-modal').style.display = 'none';
+                    document.getElementById('sos-confirm').disabled = false;
+                    document.getElementById('sos-confirm').textContent = '🆘 Confirm Emergency';
+                    document.getElementById('sos-cancel').disabled = false;
+                    const toast = document.getElementById('toast');
+                    if (toast) {
+                        toast.textContent = '🚨 Emergency alert sent. Help is on the way.';
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 5000);
+                    }
+                }, 3200);
+            });
+
+            /* ── Check-In required fields ── */
+            document.getElementById('checkin-submit')?.addEventListener('click', () => {
+                const required = [
+                    { id: 'ci-mobility', label: 'Mobility' },
+                    { id: 'ci-redness', label: 'Wound Redness' },
+                    { id: 'ci-swelling', label: 'Swelling' },
+                    { id: 'ci-warmth', label: 'Wound Warmth' }
+                ];
+                let errors = [];
+                required.forEach(r => {
+                    const el = document.getElementById(r.id);
+                    if (el && el.value === '') {
+                        el.classList.add('ci-field-error');
+                        errors.push(r.label);
+                        el.addEventListener('change', () => el.classList.remove('ci-field-error'), { once: true });
+                    } else {
+                        el?.classList.remove('ci-field-error');
+                    }
+                });
+                if (errors.length > 0) {
+                    const toast = document.getElementById('toast');
+                    if (toast) {
+                        toast.textContent = `⚠ Please fill in: ${errors.join(', ')}`;
+                        toast.classList.add('show');
+                        setTimeout(() => toast.classList.remove('show'), 3500);
+                    }
+                    return;
+                }
+
+                // All fields valid — process
+                const engine = window.AC360_AI;
+                const patient = window.AC360_DATA.patients.find(pp => pp.id === window.AC360_DATA.currentPatientId) || window.AC360_DATA.patients[0];
+                const symptoms = {
+                    redness: parseInt(document.getElementById('ci-redness').value),
+                    swelling: parseInt(document.getElementById('ci-swelling').value),
+                    discharge: document.getElementById('ci-discharge').checked,
+                    warmth: parseInt(document.getElementById('ci-warmth').value)
+                };
+                const painVal = document.getElementById('ci-pain').value;
+                const wound = engine.analyzeWound(symptoms);
+                const newVitals = { ...patient.vitals, painLevel: parseInt(painVal) };
+                const newScore = engine.calculateRecoveryScore(newVitals, wound);
+                patient.recoveryScore = newScore;
+                patient.woundStage = wound;
+                const trend = engine.analyzeTrend(window.AC360_DATA.vitalsHistory[patient.id]);
+                patient.currentRisk = engine.generateRiskCategory(newScore, trend).color;
+
+                document.getElementById('checkin-modal').style.display = 'none';
+                window.AC360_SOUND?.playSuccess?.();
+                const toast = document.getElementById('toast');
+                if (toast) {
+                    toast.textContent = '✓ Check-in submitted. Your care team has been updated.';
+                    toast.classList.add('show');
+                    setTimeout(() => toast.classList.remove('show'), 3500);
+                }
+                // Hide reminder
+                document.getElementById('checkin-reminder').style.display = 'none';
+            });
+
+            document.getElementById('checkin-cancel')?.addEventListener('click', () => {
+                document.getElementById('checkin-modal').style.display = 'none';
+            });
+            document.getElementById('checkin-btn')?.addEventListener('click', () => {
+                document.getElementById('checkin-modal').style.display = 'flex';
+                window.AC360_SOUND?.playNotification?.();
+            });
+            document.getElementById('checkin-modal')?.addEventListener('click', function (e) {
+                if (e.target === this) this.style.display = 'none';
+            });
+            document.getElementById('emergency-modal')?.addEventListener('click', function (e) {
+                if (e.target === this) this.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

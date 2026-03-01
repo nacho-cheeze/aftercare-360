@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Recovery — AfterCare 360</title>
+    <meta name="description"
+        content="Monitor your post-surgery recovery with AfterCare 360. Track vitals, submit daily check-ins, and receive AI-powered guidance from your care team." />
+    <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/watch.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ── Navbar ── -->
+    <nav id="navbar" class="scrolled">
+        <a href="index.html" class="nav-logo">
+            <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'">
+            <span>AfterCare<span style="color:var(--color-primary)">360</span></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="doctor-dashboard.html">Doctor View</a></li>
+            <li><a href="help.html">Help &amp; Support</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span class="live-indicator"
+                style="display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--color-green);font-weight:600">
+                <span class="status-dot"></span> Monitoring Active
+            </span>
+            <a href="help.html" class="btn-secondary" style="font-size:.82rem;padding:.5rem 1rem">Need Help?</a>
+        </div>
+        <button id="menu-toggle">☰</button>
+    </nav>
+    <div id="mobile-menu">
+        <a href="index.html">Home</a>
+        <a href="doctor-dashboard.html">Doctor Dashboard</a>
+        <a href="help.html">Help &amp; Support</a>
+    </div>
+
+    <main class="watch-page">
+        <!-- Patient Alert Banner -->
+        <div class="container" style="padding-top:0.75rem">
+            <div id="patient-alert-banner" class="alert-banner" style="display:none">
+                <span class="alert-icon">🚨</span>
+                <span class="alert-msg"></span>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="watch-header container">
+            <p class="watch-title" id="patient-procedure">Loading...</p>
+            <h1 class="watch-patient-name" id="patient-name">—</h1>
+            <div style="display:flex;align-items:center;gap:1rem;margin-top:0.4rem;flex-wrap:wrap">
+                <span style="font-size:0.82rem;color:var(--color-text-muted)" id="days-postop">—</span>
+                <span style="font-size:0.82rem;color:var(--color-text-muted)">·</span>
+                <span style="font-size:0.82rem;color:var(--color-text-muted)" id="surgeon-name">—</span>
+                <span style="font-size:0.82rem;color:var(--color-text-muted)" id="last-checkin"></span>
+            </div>
+        </div>
+
+        <div class="container watch-layout">
+            <!-- ── Left: Score Panel ── -->
+            <div class="glass score-panel">
+
+                <!-- Score Ring -->
+                <div class="score-ring-wrap" id="score-ring-wrap">
+                    <svg class="score-ring" width="140" height="140" viewBox="0 0 140 140">
+                        <circle class="score-ring-bg" cx="70" cy="70" r="54" />
+                        <circle id="score-arc" cx="70" cy="70" r="54" stroke-dasharray="339" stroke-dashoffset="0" />
+                    </svg>
+                    <div class="score-center">
+                        <span id="recovery-score" style="font-size:3rem;font-weight:900;line-height:1">—</span>
+                        <span class="score-label">Recovery Score</span>
+                    </div>
+                </div>
+
+                <!-- Risk Badge -->
+                <div id="risk-badge" class="risk-badge risk-green">Low Risk</div>
+
+                <!-- Vitals Strip -->
+                <div class="vitals-strip">
+                    <div class="vital-pill">
+                        <div class="vital-pill-label">❤️ Heart Rate</div>
+                        <div class="vital-pill-value" id="vital-hr">—</div>
+                    </div>
+                    <div class="vital-pill">
+                        <div class="vital-pill-label">🌡️ Temp</div>
+                        <div class="vital-pill-value" id="vital-temp">—</div>
+                    </div>
+                    <div class="vital-pill">
+                        <div class="vital-pill-label">🫁 SpO₂</div>
+                        <div class="vital-pill-value" id="vital-spo2">—</div>
+                    </div>
+                    <div class="vital-pill">
+                        <div class="vital-pill-label">💊 Blood Pressure</div>
+                        <div class="vital-pill-value" id="vital-bp">—</div>
+                    </div>
+                    <div class="vital-pill">
+                        <div class="vital-pill-label">🩹 Pain Level</div>
+                        <div class="vital-pill-value" id="vital-pain">—</div>
+                    </div>
+                    <div class="vital-pill"
+                        style="grid-column:span 2;background:rgba(56,189,248,0.04);border-color:rgba(56,189,248,0.12)">
+                        <div class="vital-pill-label">🤖 AI Status</div>
+                        <div class="vital-pill-value" style="font-size:.85rem;color:var(--color-primary)">Monitoring
+                            Active</div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="watch-actions">
+                    <button id="checkin-btn" class="btn-primary">📝 Daily Check-In</button>
+                    <button id="wound-scan-btn" class="btn-secondary">🔬 Wound Scan</button>
+                </div>
+
+                <!-- ETA -->
+                <p id="recovery-eta" style="font-size:0.75rem;color:var(--color-text-muted)">—</p>
+
+                <!-- Help Link -->
+                <a href="help.html" class="btn-ghost" style="font-size:0.8rem;margin-top:0.25rem">❓ Need help
+                    understanding your scores?</a>
+            </div>
+
+            <!-- ── Right Column ── -->
+            <div class="watch-right">
+
+                <!-- AI Explanation -->
+                <div class="glass ai-explanation-card">
+                    <div class="ai-explanation-header">
+                        <span>🤖</span>
+                        <span>AI Recovery Analysis</span>
+                        <span
+                            style="margin-left:auto;font-size:0.7rem;color:var(--color-text-muted);font-family:var(--font-mono)">LIVE</span>
+                    </div>
+                    <p id="ai-explanation" style="font-size:0.92rem;line-height:1.75;color:var(--color-text-sub)">
+                        Analyzing your latest data...</p>
+                </div>
+
+                <!-- Recovery Chart -->
+                <div class="glass chart-panel">
+                    <div class="chart-panel-title">📈 7-Day Recovery Trend</div>
+                    <div class="chart-container">
+                        <canvas id="recovery-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Wound Status -->
+                <div class="glass wound-panel">
+                    <div class="wound-panel-header">
+                        <h3 style="font-size:0.85rem;font-weight:700">🩺 Wound Assessment</h3>
+                        <span class="wound-status-label wound-healing" id="wound-status">Assessing...</span>
+                    </div>
+                    <p id="wound-desc"
+                        style="font-size:0.85rem;color:var(--color-text-sub);line-height:1.6;margin-bottom:1rem">—</p>
+                    <button id="wound-scan-btn-2" class="btn-secondary" style="font-size:0.82rem;padding:0.5rem 1rem"
+                        onclick="document.getElementById('wound-scan-btn').click()">Run New Scan</button>
+
+                    <!-- Scan Panel -->
+                    <div id="scan-panel">
+                        <div class="scan-progress-label">AI Wound Analysis in Progress...</div>
+                        <div class="scan-track">
+                            <div id="scan-progress"></div>
+                        </div>
+                        <div id="scan-result" style="display:none;margin-top:0.75rem"></div>
+                    </div>
+                </div>
+
+                <!-- Weekly Summary -->
+                <div class="glass" style="padding:1.5rem" id="weekly-summary">
+                    <div style="color:var(--color-text-muted);font-size:0.85rem">Loading weekly summary...</div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ── Check-In Modal ── -->
+    <div id="checkin-modal">
+        <div class="modal-card">
+            <h2 class="modal-title">📝 Daily Check-In</h2>
+            <p class="modal-sub">This takes about 2 minutes. Your doctor will see your responses automatically.</p>
+
+            <div class="form-group">
+                <label class="form-label" for="ci-pain">Pain Level (0 = none, 10 = severe)</label>
+                <input type="range" id="ci-pain" class="form-input" min="0" max="10" value="3" style="padding:0.4rem 0">
+                <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--color-text-muted)">
+                    <span>No Pain</span><span>Severe</span></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="ci-mobility">Mobility Today</label>
+                <select id="ci-mobility" class="form-select">
+                    <option value="full">Normal — Moving freely</option>
+                    <option value="limited">Limited — Some difficulty</option>
+                    <option value="minimal">Minimal — Mostly resting</option>
+                    <option value="none">Unable to move normally</option>
+                </select>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="ci-redness">Wound Redness (0–3)</label>
+                    <select id="ci-redness" class="form-select">
+                        <option value="0">None</option>
+                        <option value="1">Mild</option>
+                        <option value="2">Moderate</option>
+                        <option value="3">Significant</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="ci-swelling">Swelling (0–3)</label>
+                    <select id="ci-swelling" class="form-select">
+                        <option value="0">None</option>
+                        <option value="1">Mild</option>
+                        <option value="2">Moderate</option>
+                        <option value="3">Significant</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label class="form-label" for="ci-warmth">Wound Warmth (0–3)</label>
+                    <select id="ci-warmth" class="form-select">
+                        <option value="0">Normal / Cool</option>
+                        <option value="1">Slightly Warm</option>
+                        <option value="2">Warm</option>
+                        <option value="3">Hot</option>
+                    </select>
+                </div>
+                <div class="form-group"
+                    style="margin-bottom:0;display:flex;align-items:center;gap:0.5rem;padding-top:1.5rem">
+                    <label class="form-check">
+                        <input type="checkbox" id="ci-discharge"> Discharge noticed from wound
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="ci-notes">Any other symptoms or concerns? (Optional)</label>
+                <textarea id="ci-notes" class="form-input" rows="2"
+                    placeholder="e.g. nausea, difficulty sleeping, swelling in leg" style="resize:vertical"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" id="checkin-cancel">Cancel</button>
+                <button class="btn-primary" id="checkin-submit">Submit Check-In ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="js/data-store.js"></script>
+    <script src="js/ai-engine.js"></script>
+    <script src="js/sound-engine.js"></script>
+    <script src="js/watch-app.js"></script>
+
+    <style>
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+    </style>
+</body>
+
+</html>

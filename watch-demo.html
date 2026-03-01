@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Watch Demo — AfterCare 360</title>
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* =====================================================
+       WATCH DEMO — Full immersive smartwatch page
+       ===================================================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #0B0D12;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* ── Back link ── */
+        .back-link {
+            position: fixed;
+            top: 18px;
+            left: 20px;
+            z-index: 9999;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ── Ambient glow ── */
+        .ambient {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(56, 189, 248, 0.04) 0%, transparent 70%);
+        }
+
+        /* ── Hint text ── */
+        .hint-row {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 2rem;
+            z-index: 100;
+            opacity: 0.4;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.5);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .hint-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        /* ── Screen label ── */
+        #screen-label {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.25);
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: opacity 0.3s;
+            z-index: 200;
+        }
+
+        /* =====================================================
+       WATCH SHELL
+       ===================================================== */
+        .watch-shell-wrap {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Physical watch body */
+        .watch-body {
+            width: 300px;
+            height: 360px;
+            background: linear-gradient(160deg, #1a1e2b 0%, #10131d 100%);
+            border-radius: 64px;
+            border: 5px solid #252535;
+            box-shadow:
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                0 0 40px rgba(56, 189, 248, 0.08),
+                0 40px 80px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Physical side buttons */
+        .crown-top {
+            position: absolute;
+            right: -8px;
+            top: 80px;
+            width: 6px;
+            height: 44px;
+            background: linear-gradient(to right, #2a2a3a, #3a3a4a);
+            border-radius: 3px 4px 4px 3px;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .crown-bottom {
+            position: absolute;
+            right: -8px;
+            top: 136px;
+            width: 6px;
+            height: 24px;
+            background: linear-gradient(to right, #2a2a3a, #3a3a4a);
+            border-radius: 3px 4px 4px 3px;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Watch screen viewport — clips all panels */
+        .watch-screen {
+            position: absolute;
+            inset: 0;
+            border-radius: 58px;
+            overflow: hidden;
+            cursor: grab;
+        }
+
+        .watch-screen:active {
+            cursor: grabbing;
+        }
+
+        /* ── Screen container (holds all panels in 3x3 grid layout) ── */
+        /*
+       Layout:
+                 [up-panel]
+       [left] ← [home]  → [right]
+                 [down-panel]
+    */
+        .screens-container {
+            position: absolute;
+            width: 300%;
+            height: 300%;
+            /* 3x3 to hold all positions */
+            top: -100%;
+            left: -100%;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+            /* Physics-based spring animation */
+            will-change: transform;
+        }
+
+        .screens-container.no-transition {
+            transition: none;
+        }
+
+        /* Individual panel — same size as watch screen */
+        .watch-panel {
+            position: absolute;
+            width: 33.333%;
+            height: 33.333%;
+            overflow: hidden;
+        }
+
+        /* Grid positions */
+        .panel-home {
+            top: 33.333%;
+            left: 33.333%;
+        }
+
+        /* center */
+        .panel-left {
+            top: 33.333%;
+            left: 0;
+        }
+
+        /* left  */
+        .panel-right {
+            top: 33.333%;
+            left: 66.666%;
+        }
+
+        /* right */
+        .panel-up {
+            top: 0;
+            left: 33.333%;
+        }
+
+        /* up    */
+        .panel-down {
+            top: 66.666%;
+            left: 33.333%;
+        }
+
+        /* down  */
+
+        /* All panels share a dark base */
+        .watch-panel {
+            background: #141721;
+        }
+
+        /* =====================================================
+       STATUS BAR
+       ===================================================== */
+        .statusbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px 4px;
+            font-size: 0.6rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: rgba(255, 255, 255, 0.4);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 5;
+        }
+
+        .auth-statusbar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.52rem;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 8px 12px 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 20;
+        }
+
+        /* =====================================================
+       HOME PANEL
+       ===================================================== */
+        .home-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 14px 10px;
+        }
+
+        .hw-statusbar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+            font-size: 0.58rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .hw-time {
+            font-size: 2.4rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: #f8fafc;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            text-align: center;
+            width: 100%;
+        }
+
+        .hw-date {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-align: center;
+            margin-top: 1px;
+            margin-bottom: 2px;
+        }
+
+        .hw-milestone {
+            font-size: 0.48rem;
+            color: #38bdf8;
+            text-align: center;
+            margin-bottom: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Score Ring */
+        .hw-ring-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #hw-score-arc {
+            fill: none;
+            stroke-width: 9;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1.5s ease, stroke 0.5s;
+        }
+
+        #hw-ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.07);
+            stroke-width: 9;
+        }
+
+        .hw-ring-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hw-score-num {
+            font-size: 1.4rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .hw-score-lbl {
+            font-size: 0.48rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Vitals row */
+        .hw-vitals {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            padding: 5px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            margin-top: 4px;
+        }
+
+        .hw-vital {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+        }
+
+        .hw-vital-icon {
+            font-size: 0.78rem;
+        }
+
+        .hw-vital-val {
+            font-size: 0.68rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: #f8fafc;
+        }
+
+        .hw-vital-label {
+            font-size: 0.46rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+        }
+
+        /* Risk chip */
+        .hw-chip {
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin: 3px 0;
+        }
+
+        .hw-chip-green {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+        }
+
+        .hw-chip-yellow {
+            background: rgba(234, 179, 8, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(234, 179, 8, 0.25);
+        }
+
+        .hw-chip-red {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            animation: redPulse 1.5s infinite;
+        }
+
+        @keyframes redPulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.5
+            }
+        }
+
+        /* =====================================================
+       DOUBLE-TAP OVERLAY — Patient Detail
+       ===================================================== */
+        #detail-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 200;
+            background: rgba(11, 13, 18, 0.96);
+            border-radius: 58px;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 14px;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.92);
+            transition: opacity 0.3s, transform 0.3s;
+            overflow: hidden;
+        }
+
+        #detail-overlay.visible {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+        }
+
+        .det-pat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1.5px solid rgba(56, 189, 248, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .det-name {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #f1f5f9;
+        }
+
+        .det-proc {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 1px;
+        }
+
+        .det-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .det-card {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+        }
+
+        .det-card-label {
+            font-size: 0.48rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .det-card-val {
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: #e2e8f0;
+            margin-top: 1px;
+        }
+
+        .det-notes {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.4);
+            line-height: 1.5;
+            padding: 7px 8px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .det-close {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-align: center;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        /* =====================================================
+       LEFT PANEL — Doctor Messages & Reminders
+       ===================================================== */
+        .msg-content {
+            height: 100%;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow: hidden;
+        }
+
+        .msg-header {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .msg-item {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            padding: 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .msg-item-alert {
+            border-color: rgba(239, 68, 68, 0.2);
+            background: rgba(239, 68, 68, 0.06);
+        }
+
+        .msg-item-reminder {
+            border-color: rgba(56, 189, 248, 0.15);
+            background: rgba(56, 189, 248, 0.04);
+        }
+
+        .msg-item-message {
+            border-color: rgba(129, 140, 248, 0.15);
+            background: rgba(129, 140, 248, 0.04);
+        }
+
+        .msg-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .msg-title {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .msg-body {
+            font-size: 0.58rem;
+            color: rgba(255, 255, 255, 0.45);
+            line-height: 1.4;
+            margin-top: 1px;
+        }
+
+        .msg-time {
+            font-size: 0.5rem;
+            color: rgba(255, 255, 255, 0.25);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* =====================================================
+       RIGHT PANEL — Calendar & Medication Reminders
+       ===================================================== */
+        .cal-content {
+            height: 100%;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow: hidden;
+        }
+
+        .cal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cal-title {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .cal-date {
+            font-size: 0.72rem;
+            color: #38bdf8;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Mini calendar grid */
+        .mini-cal {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .cal-days-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .cal-day-lbl {
+            font-size: 0.46rem;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            text-align: center;
+        }
+
+        .cal-day {
+            font-size: 0.55rem;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 2px 0;
+            border-radius: 3px;
+        }
+
+        .cal-day.today {
+            background: #38bdf8;
+            color: #050912;
+            font-weight: 800;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+        }
+
+        .cal-day.has-event {
+            color: #f1f5f9;
+        }
+
+        .cal-day.dot-event::after {
+            content: '·';
+            display: block;
+            color: #38bdf8;
+            font-size: 0.8rem;
+            line-height: 0.3;
+        }
+
+        /* Meds list */
+        .meds-header {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .med-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 8px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .med-taken {
+            opacity: 0.4;
+        }
+
+        .med-pill {
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .med-name {
+            font-size: 0.62rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .med-dose {
+            font-size: 0.52rem;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .med-check {
+            margin-left: auto;
+            font-size: 0.7rem;
+        }
+
+        .med-time {
+            font-size: 0.52rem;
+            color: rgba(255, 255, 255, 0.3);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* =====================================================
+       DOWN PANEL — Control Center
+       ===================================================== */
+        .ctrl-content {
+            height: 100%;
+            padding: 14px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ctrl-title {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .ctrl-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .ctrl-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 12px 8px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .ctrl-btn:hover,
+        .ctrl-btn.active {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.2);
+        }
+
+        .ctrl-btn-icon {
+            font-size: 1.2rem;
+        }
+
+        .ctrl-btn-label {
+            font-size: 0.52rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .ctrl-slider-wrap {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .ctrl-slider-label {
+            font-size: 0.5rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
+        }
+
+        input[type=range].ctrl-slider {
+            width: 100%;
+            accent-color: #38bdf8;
+        }
+
+        /* =====================================================
+       UP PANEL — Health Stats
+       ===================================================== */
+        .health-content {
+            height: 100%;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow: hidden;
+        }
+
+        .health-title {
+            font-size: 0.62rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 700;
+        }
+
+        .health-stat-card {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .health-stat-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .health-stat-label {
+            font-size: 0.54rem;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .health-stat-val {
+            font-size: 0.88rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: #f1f5f9;
+        }
+
+        /* Sleep bars */
+        .sleep-section {
+            padding: 7px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .sleep-title {
+            font-size: 0.54rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 5px;
+        }
+
+        .sleep-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 3px;
+        }
+
+        .sleep-bar-label {
+            font-size: 0.46rem;
+            color: rgba(255, 255, 255, 0.3);
+            width: 28px;
+            text-align: right;
+        }
+
+        .sleep-bar-track {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .sleep-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .sleep-deep {
+            background: #6366f1;
+        }
+
+        .sleep-light {
+            background: #818cf8;
+        }
+
+        .sleep-rem {
+            background: #a5b4fc;
+        }
+
+        .sleep-bar-val {
+            font-size: 0.46rem;
+            color: rgba(255, 255, 255, 0.35);
+            width: 20px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* =====================================================
+       GESTURE INDICATOR
+       ===================================================== */
+        .gesture-flash {
+            position: absolute;
+            inset: 0;
+            border-radius: 58px;
+            pointer-events: none;
+            z-index: 300;
+            opacity: 0;
+            background: rgba(56, 189, 248, 0.06);
+            transition: opacity 0.2s;
+        }
+
+        .gesture-flash.flashing {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient"></div>
+
+    <a href="watch-os.html" class="back-link">← Back to Patient Portal</a>
+    <div id="screen-label">HOME</div>
+
+    <div class="watch-shell-wrap">
+        <!-- Physical watch body -->
+        <div class="watch-body">
+
+            <!-- Physical buttons -->
+            <div class="crown-top"></div>
+            <div class="crown-bottom"></div>
+
+            <!-- Watch screen -->
+            <div class="watch-screen" id="watch-screen">
+
+                <!-- Gesture flash overlay -->
+                <div class="gesture-flash" id="gesture-flash"></div>
+
+                <!-- Haptic Pulse overlay -->
+                <div id="haptic-pulse"
+                    style="position:absolute;inset:0;box-shadow:inset 0 0 0 4px rgba(239,68,68,0);border-radius:58px;pointer-events:none;z-index:350;transition:box-shadow 0.2s">
+                </div>
+
+                <!-- Screens container (swipeable) -->
+                <div class="screens-container" id="screens">
+
+                    <!-- ═══════════ HOME ═══════════ -->
+                    <div class="watch-panel panel-home" id="panel-home">
+                        <div class="home-content">
+                            <!-- Auth indicators added here -->
+                            <div class="auth-statusbar">
+                                <span style="display:flex;align-items:center;gap:3px"><span
+                                        style="color:#22c55e">🔒</span> Secure</span>
+                                <span style="display:flex;align-items:center;gap:3px">Sync: Just now | <svg width="10"
+                                        height="8" viewBox="0 0 16 12" fill="rgba(255,255,255,0.4)">
+                                        <path d="M0 12h2v-4H0v4zm4 0h2v-6H4v6zm4 0h2V0H8v12zm4 0h2V4h-2v8z" />
+                                    </svg></span>
+                            </div>
+
+                            <div class="hw-statusbar" style="margin-top:14px">
+                                <span id="hw-date">Tue, 25 Feb</span>
+                                <span>
+                                    <svg width="14" height="8" viewBox="0 0 14 8">
+                                        <rect x="0" y="1" width="11" height="6" rx="1.5" stroke="rgba(255,255,255,0.35)"
+                                            stroke-width="0.8" fill="none" />
+                                        <rect x="11.5" y="2.5" width="2" height="3" rx="1"
+                                            fill="rgba(255,255,255,0.25)" />
+                                        <rect x="0.6" y="1.6" width="8" height="4.8" rx="0.8" fill="#22c55e" />
+                                    </svg>
+                                    78%
+                                </span>
+                            </div>
+
+                            <div class="hw-time" id="hw-clock">19:27</div>
+                            <div class="hw-date" id="hw-date-str">Tue, 25 Feb 2026</div>
+                            <div class="hw-milestone" id="hw-milestone">Day 5: Inflammation reducing</div>
+
+                            <!-- Score ring -->
+                            <div class="hw-ring-wrap" id="hw-ring-container" style="cursor:pointer">
+                                <svg width="120" height="120" viewBox="0 0 120 120">
+                                    <circle id="hw-ring-bg" cx="60" cy="60" r="46" />
+                                    <circle id="hw-score-arc" cx="60" cy="60" r="46" stroke-dasharray="289"
+                                        stroke-dashoffset="52" stroke="#22c55e" />
+                                </svg>
+                                <div class="hw-ring-center">
+                                    <span class="hw-score-num" id="hw-score-val" style="color:#22c55e">84</span>
+                                    <span class="hw-score-lbl">Recovery</span>
+                                    <span class="hw-score-lbl"
+                                        style="font-size:0.42rem;margin-top:2px;color:rgba(255,255,255,0.25)">RCI: <span
+                                            id="hw-rci-val">98%</span></span>
+                                </div>
+                            </div>
+
+                            <!-- Risk chip -->
+                            <div class="hw-chip hw-chip-green" id="hw-chip">⬤ Low Risk</div>
+
+                            <!-- Vitals -->
+                            <div class="hw-vitals">
+                                <div class="hw-vital">
+                                    <span class="hw-vital-icon">❤️</span>
+                                    <span class="hw-vital-val"><span id="hw-hr">72</span> <span id="trend-hr"
+                                            style="font-size:0.5rem;color:rgba(255,255,255,0.4)">→</span></span>
+                                    <span class="hw-vital-label">BPM</span>
+                                </div>
+                                <div class="hw-vital">
+                                    <span class="hw-vital-icon">🌡️</span>
+                                    <span class="hw-vital-val"><span id="hw-temp">36.8°</span> <span id="trend-temp"
+                                            style="font-size:0.5rem;color:rgba(255,255,255,0.4)">→</span></span>
+                                    <span class="hw-vital-label">Temp</span>
+                                </div>
+                                <div class="hw-vital">
+                                    <span class="hw-vital-icon">🫁</span>
+                                    <span class="hw-vital-val"><span id="hw-spo2">98%</span> <span id="trend-spo2"
+                                            style="font-size:0.5rem;color:rgba(255,255,255,0.4)">→</span></span>
+                                    <span class="hw-vital-label">SpO₂</span>
+                                </div>
+                                <div class="hw-vital">
+                                    <span class="hw-vital-icon">👣</span>
+                                    <span class="hw-vital-val"><span id="hw-steps">3.2k</span></span>
+                                    <span class="hw-vital-label">Steps</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══════════ LEFT — Doctor Messages ═══════════ -->
+                    <div class="watch-panel panel-left" id="panel-left">
+                        <div class="msg-content">
+                            <div class="hw-statusbar" style="margin-bottom:4px">
+                                <span
+                                    style="font-size:0.58rem;color:rgba(255,255,255,0.25);font-family:'JetBrains Mono',monospace">Tue,
+                                    25 Feb</span>
+                            </div>
+                            <div class="msg-header">Messages & Reminders</div>
+                            <div id="msg-list">
+                                <!-- Injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══════════ RIGHT — Calendar & Medications ═══════════ -->
+                    <div class="watch-panel panel-right" id="panel-right">
+                        <div class="cal-content">
+                            <div class="hw-statusbar" style="margin-bottom:2px">
+                                <span></span>
+                            </div>
+                            <div class="cal-header">
+                                <span class="cal-title">February 2026</span>
+                                <span class="cal-date">Feb 25</span>
+                            </div>
+                            <!-- Mini Calendar -->
+                            <div class="mini-cal">
+                                <div class="cal-days-header">
+                                    <span class="cal-day-lbl">M</span><span class="cal-day-lbl">T</span><span
+                                        class="cal-day-lbl">W</span><span class="cal-day-lbl">T</span><span
+                                        class="cal-day-lbl">F</span><span class="cal-day-lbl">S</span><span
+                                        class="cal-day-lbl">S</span>
+                                </div>
+                                <div class="cal-days" id="cal-days-grid">
+                                    <!-- Injected by JS -->
+                                </div>
+                            </div>
+                            <div class="meds-header">Today's Medications</div>
+                            <div id="meds-list"><!-- Injected by JS --></div>
+                        </div>
+                    </div>
+
+                    <!-- ═══════════ UP — Full Health Stats ═══════════ -->
+                    <div class="watch-panel panel-up" id="panel-up">
+                        <div class="health-content">
+                            <div class="hw-statusbar" style="margin-bottom:2px">
+                                <span></span><span
+                                    style="font-family:'JetBrains Mono',monospace;font-size:0.55rem;color:rgba(255,255,255,0.3)"
+                                    id="hw-time-up">—</span>
+                            </div>
+                            <span class="health-title">Health Overview</span>
+
+                            <!-- Predictive Indicator -->
+                            <div id="predictive-indicator"
+                                style="display:none;background:rgba(234,179,8,0.15);border:1px solid rgba(234,179,8,0.3);border-radius:8px;padding:6px 8px;margin-bottom:2px">
+                                <div style="display:flex;align-items:center;gap:6px">
+                                    <span style="font-size:0.8rem">⚠️</span>
+                                    <div>
+                                        <div
+                                            style="font-size:0.55rem;font-weight:700;color:#fde047;text-transform:uppercase;letter-spacing:0.05em">
+                                            Predictive Alert</div>
+                                        <div style="font-size:0.5rem;color:rgba(255,255,255,0.6);line-height:1.2;margin-top:1px"
+                                            id="predictive-msg">Declining trend detected. Potential issue in 12-24h.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Gap Detection Indicator -->
+                            <div id="gap-indicator"
+                                style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:6px 8px;margin-bottom:2px">
+                                <div style="display:flex;align-items:center;gap:6px">
+                                    <span style="font-size:0.8rem">⚠️</span>
+                                    <div>
+                                        <div
+                                            style="font-size:0.55rem;font-weight:700;color:#fca5a5;text-transform:uppercase;letter-spacing:0.05em">
+                                            Data Gap Alert</div>
+                                        <div
+                                            style="font-size:0.5rem;color:rgba(255,255,255,0.6);line-height:1.2;margin-top:1px">
+                                            Missed 12h check-in. RCI decreased. Accuracy reduced.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Long-Term Mode Display -->
+                            <div id="lt-mode-banner"
+                                style="display:none;background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(56,189,248,0.1));border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:8px;margin-bottom:4px;text-align:center">
+                                <span style="font-size:0.9rem">🏃</span>
+                                <div
+                                    style="font-size:0.55rem;font-weight:700;color:#6ee7b7;text-transform:uppercase;letter-spacing:0.08em;margin-top:2px">
+                                    Long-Term Health Mode</div>
+                                <div style="font-size:0.48rem;color:rgba(255,255,255,0.5);margin-top:2px">Recovery
+                                    complete. General monitoring active.</div>
+                            </div>
+
+                            <div class="health-stat-card">
+                                <span class="health-stat-icon">❤️</span>
+                                <div>
+                                    <div class="health-stat-label">Heart Rate</div>
+                                    <div class="health-stat-val"><span id="hu-hr">72</span> bpm</div>
+                                </div>
+                            </div>
+                            <div class="health-stat-card">
+                                <span class="health-stat-icon">💊</span>
+                                <div>
+                                    <div class="health-stat-label">Blood Pressure</div>
+                                    <div class="health-stat-val" id="hu-bp">118/76</div>
+                                </div>
+                            </div>
+                            <div class="health-stat-card">
+                                <span class="health-stat-icon">🫁</span>
+                                <div>
+                                    <div class="health-stat-label">SpO₂</div>
+                                    <div class="health-stat-val"><span id="hu-spo2">98</span>%</div>
+                                </div>
+                            </div>
+                            <div class="sleep-section">
+                                <div class="sleep-title">Last Night's Sleep — 7.2h</div>
+                                <div class="sleep-bar-row">
+                                    <span class="sleep-bar-label">Deep</span>
+                                    <div class="sleep-bar-track">
+                                        <div class="sleep-bar-fill sleep-deep" style="width:25%"></div>
+                                    </div>
+                                    <span class="sleep-bar-val">1.8h</span>
+                                </div>
+                                <div class="sleep-bar-row">
+                                    <span class="sleep-bar-label">Light</span>
+                                    <div class="sleep-bar-track">
+                                        <div class="sleep-bar-fill sleep-light" style="width:50%"></div>
+                                    </div>
+                                    <span class="sleep-bar-val">3.6h</span>
+                                </div>
+                                <div class="sleep-bar-row">
+                                    <span class="sleep-bar-label">REM</span>
+                                    <div class="sleep-bar-track">
+                                        <div class="sleep-bar-fill sleep-rem" style="width:25%"></div>
+                                    </div>
+                                    <span class="sleep-bar-val">1.8h</span>
+                                </div>
+                            </div>
+                            <div class="health-stat-card">
+                                <span class="health-stat-icon">👣</span>
+                                <div>
+                                    <div class="health-stat-label">Daily Steps</div>
+                                    <div class="health-stat-val">3,265</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ═══════════ DOWN — Control Center ═══════════ -->
+                    <div class="watch-panel panel-down" id="panel-down">
+                        <div class="ctrl-content">
+                            <div class="ctrl-title">Control Center</div>
+                            <div class="ctrl-grid">
+                                <div class="ctrl-btn" id="ctrl-torch" onclick="this.classList.toggle('active')">
+                                    <span class="ctrl-btn-icon">🔦</span>
+                                    <span class="ctrl-btn-label">Torch</span>
+                                </div>
+                                <div class="ctrl-btn" id="ctrl-settings" onclick="">
+                                    <span class="ctrl-btn-icon">⚙️</span>
+                                    <span class="ctrl-btn-label">Settings</span>
+                                </div>
+                                <div class="ctrl-btn" id="ctrl-connect" onclick="this.classList.toggle('active')">
+                                    <span class="ctrl-btn-icon">📱</span>
+                                    <span class="ctrl-btn-label">Connect</span>
+                                </div>
+                                <div class="ctrl-btn" id="ctrl-sos" onclick="triggerSOS()">
+                                    <span class="ctrl-btn-icon">🆘</span>
+                                    <span class="ctrl-btn-label">Emergency</span>
+                                </div>
+                            </div>
+                            <div class="ctrl-slider-wrap">
+                                <div class="ctrl-slider-label">☀️ Brightness</div>
+                                <input type="range" class="ctrl-slider" min="10" max="100" value="80">
+                            </div>
+                            <div class="ctrl-slider-wrap">
+                                <div class="ctrl-slider-label">🔊 Sound</div>
+                                <input type="range" class="ctrl-slider" min="0" max="100" value="60">
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /screens-container -->
+
+                <!-- Double-tap overlay -->
+                <div id="detail-overlay">
+                    <div style="display:flex;align-items:center;gap:8px">
+                        <div class="det-pat-icon" id="det-icon">MO</div>
+                        <div>
+                            <div class="det-name" id="det-name">—</div>
+                            <div class="det-proc" id="det-proc">—</div>
+                        </div>
+                    </div>
+                    <div class="det-row">
+                        <div class="det-card">
+                            <div class="det-card-label">Recovery</div>
+                            <div class="det-card-val" id="det-score">—</div>
+                        </div>
+                        <div class="det-card">
+                            <div class="det-card-label">Day</div>
+                            <div class="det-card-val" id="det-day">—</div>
+                        </div>
+                        <div class="det-card">
+                            <div class="det-card-label">Risk</div>
+                            <div class="det-card-val" id="det-risk">—</div>
+                        </div>
+                    </div>
+                    <div class="det-row">
+                        <div class="det-card">
+                            <div class="det-card-label">HR</div>
+                            <div class="det-card-val" id="det-hr">—</div>
+                        </div>
+                        <div class="det-card">
+                            <div class="det-card-label">Temp</div>
+                            <div class="det-card-val" id="det-temp">—</div>
+                        </div>
+                    </div>
+                    <div class="det-notes" id="det-notes">—</div>
+                    <div class="det-close" onclick="closeDetail()">✕ tap to close</div>
+                </div>
+
+            </div><!-- /watch-screen -->
+        </div><!-- /watch-body -->
+    </div>
+
+    <!-- ── Gesture hints ── -->
+    <div class="hint-row">
+        <div class="hint-item">↑ Swipe Up: Health Stats</div>
+        <div class="hint-item">↓ Swipe Down: Control Center</div>
+        <div class="hint-item">← Swipe Left: Messages</div>
+        <div class="hint-item">→ Swipe Right: Calendar</div>
+        <div class="hint-item">✱✱ Double-tap: Patient Detail</div>
+    </div>
+
+    <script src="js/data-store.js"></script>
+    <script src="js/ai-engine.js"></script>
+    <script>
+        /* =====================================================
+           WATCH DEMO — Gesture & Interaction Engine
+           ===================================================== */
+        (function () {
+            const data = window.AC360_DATA;
+            const engine = window.AC360_AI;
+            const patient = data.patients.find(p => p.id === data.currentPatientId) || data.patients[0];
+            const history = data.vitalsHistory[patient.id];
+
+            // ── Current panel state ──────────────────────────────
+            // Panel offsets stored as grid steps: {x, y}
+            // home = {0,0}, left = {-1,0}, right = {1,0}, up = {0,-1}, down = {0,1}
+            let currentX = 0, currentY = 0;
+            const LABELS = {
+                '0,0': 'HOME', '−1,0': 'MESSAGES', '-1,0': 'MESSAGES',
+                '1,0': 'CALENDAR & MEDS', '0,−1': 'HEALTH STATS', '0,-1': 'HEALTH STATS',
+                '0,1': 'CONTROL CENTER'
+            };
+
+            const container = document.getElementById('screens');
+            const screenEl = document.getElementById('watch-screen');
+            const flash = document.getElementById('gesture-flash');
+            const labelEl = document.getElementById('screen-label');
+
+            function moveToPanel(dx, dy) {
+                currentX = Math.max(-1, Math.min(1, currentX + dx));
+                currentY = Math.max(-1, Math.min(1, currentY + dy));
+                applyTransform();
+                updateLabel();
+                triggerFlash();
+            }
+
+            function applyTransform(animated = true) {
+                if (!animated) container.classList.add('no-transition');
+                else container.classList.remove('no-transition');
+                // Center is at grid (1,1) of 3x3 — move by steps × watch size (33.333%)
+                // Since container is 300% wide/tall and panels are 33.33% each
+                // To show home (center,center): offset = 0
+                // Moving left (+1 in X means go to right panel = translate X by -33.333%)
+                const px = -currentX * (100 / 3); // % of container
+                const py = -currentY * (100 / 3);
+                container.style.transform = `translate(${px}%, ${py}%)`;
+                if (!animated) setTimeout(() => container.classList.remove('no-transition'), 50);
+            }
+
+            function updateLabel() {
+                const key = `${currentX},${currentY}`;
+                labelEl.textContent = LABELS[key] || 'HOME';
+            }
+
+            function triggerFlash() {
+                flash.classList.add('flashing');
+                // Subtle haptic buzz simulation on the element wrap
+                document.querySelector('.watch-shell-wrap').style.transform = 'translateY(1px)';
+                setTimeout(() => document.querySelector('.watch-shell-wrap').style.transform = '', 50);
+                setTimeout(() => flash.classList.remove('flashing'), 200);
+            }
+
+            function triggerHapticAlert() {
+                const pulse = document.getElementById('haptic-pulse');
+                const wrap = document.querySelector('.watch-shell-wrap');
+
+                // Visual Pulse
+                pulse.style.boxShadow = 'inset 0 0 0 6px rgba(239,68,68,0.6)';
+                setTimeout(() => pulse.style.boxShadow = 'inset 0 0 0 0 rgba(239,68,68,0)', 300);
+
+                // Shake simulation (Haptics)
+                wrap.style.transition = 'transform 0.05s';
+                wrap.style.transform = 'translate(2px, 2px)';
+                setTimeout(() => wrap.style.transform = 'translate(-2px, -1px)', 50);
+                setTimeout(() => wrap.style.transform = 'translate(1px, 1px)', 100);
+                setTimeout(() => wrap.style.transform = 'translate(-1px, -1px)', 150);
+                setTimeout(() => {
+                    wrap.style.transform = '';
+                    wrap.style.transition = '';
+                }, 200);
+            }
+
+            // ── Drag / Swipe Detection ────────────────────────────
+            let dragStart = null;
+            let dragCurrent = null;
+            let isDragging = false;
+            const MIN_SWIPE = 40; // px
+
+            screenEl.addEventListener('mousedown', e => {
+                dragStart = { x: e.clientX, y: e.clientY };
+                dragCurrent = { x: e.clientX, y: e.clientY };
+                isDragging = false;
+            });
+
+            window.addEventListener('mousemove', e => {
+                if (!dragStart) return;
+                const dx = e.clientX - dragStart.x;
+                const dy = e.clientY - dragStart.y;
+                if (Math.abs(dx) > 5 || Math.abs(dy) > 5) isDragging = true;
+                dragCurrent = { x: e.clientX, y: e.clientY };
+                // Live follow for immersion (small range)
+                if (isDragging && Math.abs(dx) < 60 && Math.abs(dy) < 60) {
+                    const followX = dx / 8;
+                    const followY = dy / 8;
+                    // Apply slight tilt to watch body
+                    document.querySelector('.watch-body').style.transform = `rotateY(${-followX}deg) rotateX(${followY}deg)`;
+                }
+            });
+
+            window.addEventListener('mouseup', e => {
+                document.querySelector('.watch-body').style.transform = '';
+                if (!dragStart) return;
+                const dx = e.clientX - dragStart.x;
+                const dy = e.clientY - dragStart.y;
+                dragStart = null;
+
+                if (!isDragging || (Math.abs(dx) < MIN_SWIPE && Math.abs(dy) < MIN_SWIPE)) {
+                    isDragging = false;
+                    return;
+                }
+                isDragging = false;
+
+                // Determine dominant axis
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    // Horizontal swipe
+                    if (dx < -MIN_SWIPE) moveToPanel(1, 0);   // swipe left → go right panel
+                    else if (dx > MIN_SWIPE) moveToPanel(-1, 0);  // swipe right → go left panel
+                } else {
+                    // Vertical swipe
+                    if (dy < -MIN_SWIPE) moveToPanel(0, 1);   // swipe up → go down panel
+                    else if (dy > MIN_SWIPE) moveToPanel(0, -1);  // swipe down → go up panel
+                }
+            });
+
+            // Touch support
+            screenEl.addEventListener('touchstart', e => {
+                const t = e.touches[0];
+                dragStart = { x: t.clientX, y: t.clientY };
+            }, { passive: true });
+            screenEl.addEventListener('touchend', e => {
+                if (!dragStart) return;
+                const t = e.changedTouches[0];
+                const dx = t.clientX - dragStart.x;
+                const dy = t.clientY - dragStart.y;
+                dragStart = null;
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    if (dx < -MIN_SWIPE) moveToPanel(1, 0);
+                    else if (dx > MIN_SWIPE) moveToPanel(-1, 0);
+                } else {
+                    if (dy < -MIN_SWIPE) moveToPanel(0, 1);
+                    else if (dy > MIN_SWIPE) moveToPanel(0, -1);
+                }
+            }, { passive: true });
+
+            // ── Double-tap ───────────────────────────────────────
+            let lastTap = 0;
+            const overlay = document.getElementById('detail-overlay');
+
+            // Listen on the ring wrap itself
+            const ringWrap = document.getElementById('hw-ring-container');
+            if (ringWrap) {
+                ringWrap.addEventListener('mousedown', e => {
+                    const now = Date.now();
+                    if (now - lastTap < 400 && currentX === 0 && currentY === 0) {
+                        e.stopPropagation(); // prevent swipe conflicts
+                        showDetail();
+                    }
+                    lastTap = now;
+                });
+
+                // Touch support for ring double-tap
+                ringWrap.addEventListener('touchstart', e => {
+                    const now = Date.now();
+                    if (now - lastTap < 400 && currentX === 0 && currentY === 0) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        showDetail();
+                    }
+                    lastTap = now;
+                }, { passive: false });
+            }
+
+            function showDetail() {
+                const surgeryProfile = data.surgeryProfiles ? data.surgeryProfiles[patient.procedure] : null;
+                const scoreResult = engine.calculateRecoveryScore(patient.vitals, patient.woundStage, surgeryProfile, patient.checkInsMissed || 0);
+
+                // Re-purpose the detail overlay to show the robust breakdown
+                const bd = scoreResult.breakdown;
+
+                overlay.innerHTML = `
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                        <span style="font-size:0.65rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;font-weight:700">Detailed Breakdown</span>
+                        <span class="det-close" onclick="closeDetail()" style="font-size:1rem;color:#fff;background:rgba(255,255,255,0.2);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;line-height:1">×</span>
+                    </div>
+                    
+                    <!-- Recovery Score Header -->
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+                        <div style="font-size:1.8rem;font-weight:900;color:#38bdf8;line-height:1">${scoreResult.score}</div>
+                        <div>
+                            <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);text-transform:uppercase">Recovery Score</div>
+                            <div style="font-size:0.5rem;color:rgba(255,255,255,0.3)">Confidence: ${scoreResult.rci}%</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Categories -->
+                    <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding-right:4px">
+                        ${renderBar('Vitals', bd.vitalStability)}
+                        ${renderBar('Wound', bd.woundHealing)}
+                        ${renderBar('Pain', bd.painSymptoms)}
+                        ${renderBar('Mobility', bd.mobility)}
+                        ${renderBar('Compliance', bd.compliance)}
+                        ${renderBar('Trend', bd.trendStability)}
+                    </div>
+                `;
+
+                overlay.classList.add('visible');
+                triggerFlash();
+            }
+
+            function renderBar(label, val) {
+                const col = val >= 80 ? '#22c55e' : val >= 50 ? '#eab308' : '#ef4444';
+                return `
+                <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:6px;padding:5px 8px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                        <span style="font-size:0.55rem;color:rgba(255,255,255,0.6);text-transform:uppercase;font-weight:600">${label}</span>
+                        <span style="font-size:0.55rem;font-family:'JetBrains Mono',monospace;color:${col}">${val}</span>
+                    </div>
+                    <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden">
+                        <div style="height:100%;background:${col};width:${val}%"></div>
+                    </div>
+                </div>
+                `;
+            }
+
+            window.closeDetail = function () {
+                overlay.classList.remove('visible');
+            };
+
+            // ── SOS ─────────────────────────────────────────────
+            window.triggerSOS = function () {
+                triggerHapticAlert();
+                alert('🆘 Emergency alert sent! Doctor notified. Simulating ambulance dispatch…\n\nIn the full system, this triggers an immediate alert to your care team and emergency services.');
+            };
+
+            // ── Clock ─────────────────────────────────────────────
+            function tick() {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                const timeStr = `${hh}:${mm}`;
+                const dateStr = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+                const c = document.getElementById('hw-clock');
+                if (c) c.textContent = timeStr;
+                const d = document.getElementById('hw-date-str');
+                if (d) d.textContent = dateStr;
+                const u = document.getElementById('hw-time-up');
+                if (u) u.textContent = timeStr;
+            }
+            tick();
+            setInterval(tick, 15000);
+
+            // ── Populate Home Ring & Vitals ──────────────────────
+            function initHome() {
+                // Use the new calculation logic with correct weights
+                const currentVitals = patient.vitals;
+                const surgeryProfile = data.surgeryProfiles ? data.surgeryProfiles[patient.procedure] : null;
+                const scoreResult = engine.calculateRecoveryScore(currentVitals, patient.woundStage, surgeryProfile, patient.checkInsMissed || 0);
+
+                const score = scoreResult.score;
+                patient.recoveryScore = score;
+                const trend = engine.analyzeTrend(history);
+                const risk = engine.generateRiskCategory(score, trend).color;
+                patient.currentRisk = risk;
+
+                const ringCenter = document.querySelector('.hw-ring-center');
+                const ltBanner = document.getElementById('lt-mode-banner');
+
+                // Gap Detection Display
+                const gapEl = document.getElementById('gap-indicator');
+                if (gapEl && patient.checkInsMissed > 0) {
+                    gapEl.style.display = 'block';
+                }
+
+                const milesEl = document.getElementById('hw-milestone');
+                const chipEl = document.getElementById('hw-chip');
+                const predEl = document.getElementById('predictive-indicator');
+                const predMsg = document.getElementById('predictive-msg');
+                const arc = document.getElementById('hw-score-arc');
+
+                if (patient.daysPostOp >= (surgeryProfile?.typicalDurationDays || 14) && score >= 90) {
+                    // Transition to Long-Term Health Mode
+                    if (milesEl) milesEl.textContent = 'Recovery Complete';
+                    if (chipEl) chipEl.style.display = 'none';
+                    if (predEl) predEl.style.display = 'none';
+                    if (ltBanner) ltBanner.style.display = 'block';
+
+                    if (arc) {
+                        arc.setAttribute('stroke', '#a5b4fc');
+                        arc.setAttribute('stroke-dashoffset', '0'); // Full ring
+                    }
+                    if (ringCenter) {
+                        ringCenter.innerHTML = `
+                            <span style="font-size:1.4rem">🏃</span>
+                            <span class="hw-score-lbl" style="margin-top:4px">Healthy</span>
+                        `;
+                    }
+                } else {
+                    // Normal Recovery Mode updates
+                    const color = { green: '#22c55e', yellow: '#eab308', red: '#ef4444' }[risk] || '#38bdf8';
+
+                    if (arc) {
+                        const r = 46;
+                        const circ = 2 * Math.PI * r;
+                        const off = circ * (1 - score / 100);
+                        arc.setAttribute('stroke-dasharray', circ);
+                        arc.setAttribute('stroke-dashoffset', off);
+                        arc.setAttribute('stroke', color);
+                    }
+                    const scoreEl = document.getElementById('hw-score-val');
+                    if (scoreEl) { scoreEl.textContent = score; scoreEl.style.color = color; }
+
+                    const rciEl = document.getElementById('hw-rci-val');
+                    if (rciEl) { rciEl.textContent = scoreResult.rci + '%'; }
+
+                    if (chipEl) {
+                        const labels = { green: 'Low Risk', yellow: 'Moderate Risk', red: 'High Risk' };
+                        chipEl.textContent = '⬤ ' + (labels[risk] || 'Assessing');
+                        chipEl.className = 'hw-chip hw-chip-' + risk;
+                    }
+
+                    // Set Milestone text
+                    if (milesEl) {
+                        const d = patient.daysPostOp;
+                        let txt = '';
+                        if (d <= 2) txt = `Day ${d}: Initial Healing Phase`;
+                        else if (d <= 5) txt = `Day ${d}: Inflammation Reducing`;
+                        else if (d <= 14) txt = `Day ${d}: Tissue Regeneration`;
+                        else txt = `Day ${d}: Cleared for light duties`;
+                        milesEl.textContent = txt;
+                    }
+
+                    // Set Predictive Monitoring state if declining
+                    if (predEl && trend.direction === 'declining' && risk !== 'red') {
+                        predEl.style.display = 'block';
+                        if (predMsg) predMsg.textContent = `${patient.procedure} decline detected. Expected alert in 12h if trend continues.`;
+                    } else if (predEl) {
+                        predEl.style.display = 'none';
+                    }
+                }
+
+                const v = patient.vitals;
+                const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                set('hw-hr', v.heartRate + '');
+                set('hw-temp', v.temperature + '°');
+                set('hw-spo2', v.oxygenSaturation + '%');
+                set('hu-hr', v.heartRate);
+                set('hu-bp', v.bloodPressure);
+                set('hu-spo2', v.oxygenSaturation);
+            }
+            initHome();
+
+            // ── Live vitals stream ───────────────────────────────
+            setInterval(() => {
+                const baseHR = patient.vitals.heartRate;
+                const baseTemp = patient.vitals.temperature;
+                const newHR = baseHR + Math.round((Math.random() - 0.5) * 4);
+                const newTemp = (baseTemp + (Math.random() - 0.5) * 0.1).toFixed(1);
+                const newSpo2 = Math.min(100, Math.max(92, patient.vitals.oxygenSaturation + Math.round((Math.random() - 0.5) * 2)));
+
+                const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                set('hw-hr', newHR);
+                set('hw-temp', newTemp + '°');
+                set('hw-spo2', newSpo2 + '%');
+                set('hu-hr', newHR);
+                set('hu-spo2', newSpo2);
+
+                // Simulate trend logic: if HR increased, show up-arrow
+                if (newHR > baseHR) { set('trend-hr', '↗'); document.getElementById('trend-hr').style.color = '#ef4444'; }
+                else if (newHR < baseHR) { set('trend-hr', '↘'); document.getElementById('trend-hr').style.color = '#22c55e'; }
+                else { set('trend-hr', '→'); document.getElementById('trend-hr').style.color = 'rgba(255,255,255,0.4)'; }
+
+                if (newTemp > baseTemp + 0.1) { set('trend-temp', '↗'); document.getElementById('trend-temp').style.color = '#eab308'; }
+                else if (newTemp < baseTemp - 0.1) { set('trend-temp', '↘'); document.getElementById('trend-temp').style.color = '#22c55e'; }
+                else { set('trend-temp', '→'); document.getElementById('trend-temp').style.color = 'rgba(255,255,255,0.4)'; }
+            }, 3000);
+
+            // ── Populate Messages Panel ──────────────────────────
+            function initMessages() {
+                const msgs = data.doctorMessages[patient.id] || [];
+                const list = document.getElementById('msg-list');
+                if (!list) return;
+                list.innerHTML = msgs.map(m => `
+      <div class="msg-item msg-item-${m.type}">
+        <span class="msg-icon">${m.icon}</span>
+        <div style="flex:1;min-width:0">
+          <div class="msg-title">${m.title}</div>
+          <div class="msg-body">${m.body}</div>
+          <div class="msg-time">${m.time}</div>
+        </div>
+      </div>
+    `).join('');
+            }
+            initMessages();
+
+            // ── Populate Calendar ────────────────────────────────
+            function initCalendar() {
+                const grid = document.getElementById('cal-days-grid');
+                if (!grid) return;
+                // Feb 2026: starts on Sunday (offset 6 for Mon-start), 28 days
+                const today = 25;
+                const startDay = 6; // Sunday = index 6 from Mon (0=Mon)
+                const totalDays = 28;
+                const eventDays = [17, 20, 22, 25]; // discharge / surgery dates
+                let html = '';
+                for (let i = 0; i < startDay; i++) html += '<span class="cal-day"></span>';
+                for (let d = 1; d <= totalDays; d++) {
+                    let cls = 'cal-day';
+                    if (d === today) cls += ' today';
+                    else if (eventDays.includes(d)) cls += ' has-event dot-event';
+                    html += `<span class="${cls}">${d}</span>`;
+                }
+                grid.innerHTML = html;
+            }
+            initCalendar();
+
+            // ── Populate Medications ─────────────────────────────
+            function initMeds() {
+                const meds = data.medications[patient.id] || [];
+                const list = document.getElementById('meds-list');
+                if (!list) return;
+                list.innerHTML = meds.map(m => `
+      <div class="med-item ${m.taken ? 'med-taken' : ''}">
+        <span class="med-pill">💊</span>
+        <div style="flex:1;min-width:0">
+          <div class="med-name">${m.name}</div>
+          <div class="med-dose">${m.dose}</div>
+        </div>
+        <span class="med-time">${m.time}</span>
+        <span class="med-check">${m.taken ? '✓' : '○'}</span>
+      </div>
+    `).join('');
+            }
+            initMeds();
+
+            // ── Initial state ─────────────────────────────────────
+            applyTransform(false);
+            updateLabel();
+
+        })();
+    </script>
+</body>
+
+</html>
