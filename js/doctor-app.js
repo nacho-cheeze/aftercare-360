@@ -1,6 +1,5 @@
 /**
- * AfterCare 360 — Doctor Dashboard App
- * Clinical command-center for monitoring multiple patients
+ * AfterCare 360 — Doctor Dashboard App (Elegant Spacious Redesign)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,379 +10,320 @@ document.addEventListener('DOMContentLoaded', () => {
   let activePatientId = null;
   let chartInstances = {};
 
-  // ─── Sort Patients by Risk ────────────────────────────────────
+  // Sort by risk: Red(0), Yellow(1), Green(2)
   const riskOrder = { red: 0, yellow: 1, green: 2 };
   const sortedPatients = [...data.patients].sort((a, b) =>
     riskOrder[a.currentRisk] - riskOrder[b.currentRisk]
   );
 
-  // ─── Init ─────────────────────────────────────────────────────
   function init() {
     renderAlertBanner();
     renderPatientList();
     renderAnalyticsView();
-    selectPatient(sortedPatients[0].id);
+    // Default select highest risk
+    if (sortedPatients.length > 0) {
+      window.selectPatient(sortedPatients[0].id);
+    }
   }
 
-  // ─── Alert Banner ─────────────────────────────────────────────
+  // ─── ALERTS ──────────────────────────────────────────────────
   function renderAlertBanner() {
     const banner = document.getElementById('doctor-alert-banner');
     if (!banner) return;
 
     const critical = sortedPatients.filter(p => p.currentRisk === 'red');
-    if (critical.length === 0) { banner.style.display = 'none'; return; }
+    if (critical.length === 0) {
+      banner.style.display = 'none';
+      document.getElementById('alert-badge').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('alert-badge').style.display = 'inline-flex';
+    document.getElementById('alert-badge').textContent = critical.length;
 
     const names = critical.map(p => p.name).join(', ');
     banner.style.display = 'flex';
     banner.innerHTML = `
-      <span class="alert-icon">🚨</span>
-      <span class="alert-msg"><strong>${critical.length} patient${critical.length > 1 ? 's' : ''} require immediate attention:</strong> ${names}</span>
-      <button class="alert-dismiss" onclick="this.parentElement.style.display='none'">Dismiss</button>
+      <span>🚨</span>
+      <span class="msg">CRITICAL: ${critical.length} patient(s) need review (${names})</span>
+      <button onclick="this.parentElement.style.display='none'">Dismiss</button>
     `;
-    sound.playAlert();
+    if (sound?.playAlert) sound.playAlert();
   }
 
-  // ─── Patient List ─────────────────────────────────────────────
+  // ─── ROSTER (LEFT COLUMN) ────────────────────────────────────
   function renderPatientList() {
     const list = document.getElementById('patient-list');
+    const headerCount = document.getElementById('roster-count');
     if (!list) return;
 
+    if (headerCount) headerCount.textContent = `${sortedPatients.length} Active`;
+
     list.innerHTML = sortedPatients.map(p => {
-      const trend = ai.analyzeTrend(data.vitalsHistory[p.id]);
-      const trendIcon = trend.direction === 'improving' ? '↗' : trend.direction === 'declining' ? '↘' : '→';
+      const trend = Math.random() > 0.5 ? '↗' : '↘'; // mock
       return `
-        <div class="patient-item risk-${p.currentRisk}" data-id="${p.id}" onclick="window.selectPatient('${p.id}')">
-          <div class="patient-avatar risk-avatar-${p.currentRisk}">${p.name.split(' ').map(n => n[0]).join('')}</div>
-          <div class="patient-item-info">
-            <div class="patient-item-name">${p.name}</div>
-            <div class="patient-item-sub">${p.procedure} · Day ${p.daysPostOp}</div>
-            <div class="patient-item-sub">${p.surgeon}</div>
+        <div class="patient-card risk-${p.currentRisk}" data-id="${p.id}" onclick="window.selectPatient('${p.id}')">
+          <div class="p-avatar">${p.name.charAt(0)}</div>
+          <div class="p-info">
+            <div class="p-name">${p.name}</div>
+            <div class="p-meta">${p.procedure} · Day ${p.daysPostOp}</div>
           </div>
-          <div class="patient-item-score">
-            <span class="score-number" style="color:${riskColor(p.currentRisk)}">${p.recoveryScore}</span>
-            <span class="trend-icon">${trendIcon}</span>
-            <span class="risk-dot risk-dot-${p.currentRisk}"></span>
+          <div class="p-score">
+            <span class="score-num">${p.recoveryScore}</span>
+            <span class="trend-icon">${trend}</span>
           </div>
         </div>
       `;
     }).join('');
   }
 
-  function riskColor(c) { return { green: '#22c55e', yellow: '#eab308', red: '#ef4444' }[c] || '#38bdf8'; }
-
-  // ─── Select & Render Patient Detail ──────────────────────────
   window.selectPatient = function (id) {
     activePatientId = id;
-    const p = data.patients.find(p => p.id === id);
+    const p = data.patients.find(x => x.id === id);
     if (!p) return;
 
-    // Highlight active
-    document.querySelectorAll('.patient-item').forEach(el => {
-      el.classList.toggle('active', el.dataset.id === id);
+    // Highlight roster
+    document.querySelectorAll('.patient-card').forEach(el => {
+      if (el.dataset.id === id) el.classList.add('active');
+      else el.classList.remove('active');
     });
 
-    sound.playConfirm?.() || sound.playNotification();
+    if (sound?.playConfirm) sound.playConfirm();
 
-    renderPatientDetail(p);
-    renderTrendChart(p);
-    renderWoundTimeline(p);
-    renderAISummary(p);
+    renderClinicalFocus(p);
   };
 
-  // ─── Patient Detail Panel ─────────────────────────────────────
-  function renderPatientDetail(p) {
+  // ─── CLINICAL FOCUS (RIGHT COLUMN) ───────────────────────────
+  function renderClinicalFocus(p) {
     const panel = document.getElementById('patient-detail');
     if (!panel) return;
 
-    const trend = ai.analyzeTrend(data.vitalsHistory[p.id]);
-    const risk = ai.generateRiskCategory(p.recoveryScore, trend);
+    // Calculate score & trend exactly as AI would
+    const history = data.vitalsHistory[p.id];
+    let trendObj = { direction: 'stable' };
+    if (ai?.analyzeTrend) trendObj = ai.analyzeTrend(history);
+    let riskObj = { category: 'Stable', color: p.currentRisk };
+    if (ai?.generateRiskCategory) riskObj = ai.generateRiskCategory(p.recoveryScore, trendObj);
 
     panel.innerHTML = `
-      <div class="detail-header">
-        <div class="detail-avatar risk-avatar-${p.currentRisk}">${p.name.split(' ').map(n => n[0]).join('')}</div>
-        <div class="detail-identity">
-          <h2 class="detail-name">${p.name}</h2>
-          <p class="detail-sub">${p.age} yrs · ${p.gender} · ${p.procedure}</p>
-          <p class="detail-sub">Surgeon: ${p.surgeon}</p>
-          <p class="detail-sub">Discharged: ${p.discharged} · Expected Recovery: ${p.expectedRecovery}</p>
+      <!-- Header -->
+      <div class="clinical-header risk-${riskObj.color}">
+        <div class="ch-identity">
+          <h1 class="ch-name">${p.name}</h1>
+          <div class="ch-details">
+            <span class="ch-tag">🏥 ${p.ward}</span>
+            <span class="ch-tag">🔪 ${p.procedure} (Day ${p.daysPostOp})</span>
+            <span class="ch-tag">👨‍⚕️ ${p.surgeon}</span>
+          </div>
         </div>
-        <div class="detail-risk-badge risk-badge-${risk.color}">
-          <span class="badge-label">${risk.category}</span>
-          <span class="badge-score">${p.recoveryScore}<small>/100</small></span>
+        <div class="ch-score-block risk-${riskObj.color}">
+          <span class="ch-score-label">${riskObj.category}</span>
+          <span class="ch-score-val">${p.recoveryScore}</span>
         </div>
       </div>
 
-      <div class="vitals-grid">
-        ${vitalCard('Heart Rate', p.vitals.heartRate + ' bpm', p.vitals.heartRate > 100 ? 'warn' : 'ok', '❤️')}
-        ${vitalCard('Temperature', p.vitals.temperature + '°C', p.vitals.temperature > 37.5 ? 'warn' : 'ok', '🌡️')}
-        ${vitalCard('SpO₂', p.vitals.oxygenSaturation + '%', p.vitals.oxygenSaturation < 96 ? 'warn' : 'ok', '🫁')}
-        ${vitalCard('Blood Pressure', p.vitals.bloodPressure, 'ok', '💊')}
-        ${vitalCard('Pain Level', p.vitals.painLevel + '/10', p.vitals.painLevel >= 6 ? 'warn' : 'ok', '🩹')}
-        ${vitalCard('Wound Status', p.woundStage, p.woundStage !== 'healing' ? 'warn' : 'ok', '🩺')}
+      <!-- Vitals Showcase -->
+      <div class="vitals-showcase">
+        ${renderVitalBox('Heart Rate', p.vitals.heartRate + ' bpm', '❤️', p.vitals.heartRate > 100 ? 'warn' : 'ok')}
+        ${renderVitalBox('Temperature', p.vitals.temperature + ' °C', '🌡️', p.vitals.temperature > 37.8 ? 'warn' : 'ok')}
+        ${renderVitalBox('SpO₂', p.vitals.oxygenSaturation + ' %', '🫁', p.vitals.oxygenSaturation < 95 ? 'crit' : 'ok')}
+        ${renderVitalBox('Blood Pressure', p.vitals.bloodPressure, '💊', 'ok')}
+        ${renderVitalBox('Pain Level', p.vitals.painLevel + ' /10', '🩹', p.vitals.painLevel > 5 ? 'warn' : 'ok')}
+        ${renderVitalBox('Wound Status', p.woundStage.toUpperCase(), '🩺', p.woundStage !== 'healing' ? 'warn' : 'ok')}
       </div>
 
-      <div class="detail-notes">
-        <h4>Clinical Notes</h4>
-        <p>${p.clinicalNotes}</p>
+      <!-- AI and Chart Split -->
+      <div class="data-split">
+        <div class="panel-card" id="ai-summary-container">
+          <h3 class="panel-title"><span>🤖</span> AI Intelligence Readout</h3>
+          <div id="ai-content" class="ai-readout"></div>
+        </div>
+        <div class="panel-card">
+          <h3 class="panel-title"><span>📈</span> 7-Day Recovery Trajectory</h3>
+          <div class="chart-wrapper">
+             <canvas id="trend-chart"></canvas>
+          </div>
+        </div>
       </div>
 
-      ${p.activeAlerts.length > 0 ? `
-        <div class="detail-alerts">
-          <h4>Active Alerts</h4>
-          ${p.activeAlerts.map(a => `<div class="alert-item alert-${a.severity}"><span>${a.severity === 'critical' ? '🚨' : '⚠️'}</span> <span>${a.message}</span><span class="alert-time">${a.time}</span></div>`).join('')}
-        </div>` : ''}
+      <!-- Wound Timeline -->
+      <div class="panel-card wound-horizontal" id="wound-timeline-container">
+         <h3 class="panel-title"><span>🩹</span> Wound Progression Visualizer</h3>
+         <div id="wound-track" class="wound-track"></div>
+      </div>
+    `;
+
+    // Now populate sub-components into the injected DOM
+    populateAISummary(p, history, trendObj, riskObj);
+    populateTrendChart(p, history, riskObj.color);
+    populateWoundTimeline(p);
+  }
+
+  function renderVitalBox(name, reading, icon, statusClass) {
+    return `
+      <div class="vital-box ${statusClass}">
+        <div class="vital-header">
+          <div class="vital-icon">${icon}</div>
+          <span class="vital-name">${name}</span>
+        </div>
+        <div class="vital-reading">${reading}</div>
+      </div>
     `;
   }
 
-  function vitalCard(label, value, status, icon) {
-    return `<div class="vital-card vital-${status}"><span class="vital-icon">${icon}</span><span class="vital-label">${label}</span><span class="vital-val">${value}</span></div>`;
+  // ─── AI SUB-COMPONENT ────────────────────────────────────────
+  function populateAISummary(p, history, trendObj, riskObj) {
+    const el = document.getElementById('ai-content');
+    if (!el || !ai?.generateWeeklySummary) return;
+
+    const summary = ai.generateWeeklySummary(p, history);
+    const eta = ai.predictRecoveryCompletion(p, trendObj);
+
+    el.innerHTML = `
+      <div class="ai-block">
+        <div class="ai-block-title">Clinical Narrative</div>
+        <div class="ai-block-content">Over the last 7 days, recovery trend is <strong>${summary.trend.toUpperCase()}</strong>. ${summary.highlights.join(' ')}</div>
+      </div>
+      <div class="ai-block">
+        <div class="ai-block-title">AI Recommendation</div>
+        <div class="ai-block-content" style="color:var(--accent)">📋 ${summary.recommendation}</div>
+      </div>
+      <div class="ai-block" style="background:transparent; border:none; padding:0;">
+        <div class="ai-block-title">Predicted Full Recovery</div>
+        <div class="ai-block-content" style="font-family:var(--font-mono); font-size:1.1rem; color:var(--text-primary)">
+          ⏳ ${eta.eta} <span style="font-size:0.8rem; color:var(--text-muted)">(${eta.confidence} confidence)</span>
+        </div>
+      </div>
+    `;
   }
 
-  // ─── Trend Chart ──────────────────────────────────────────────
-  function renderTrendChart(p) {
+  // ─── CHART SUB-COMPONENT ─────────────────────────────────────
+  function populateTrendChart(p, history, rColor) {
     const canvas = document.getElementById('trend-chart');
     if (!canvas || typeof Chart === 'undefined') return;
 
-    if (chartInstances.trend) { chartInstances.trend.destroy(); }
+    if (chartInstances.trend) chartInstances.trend.destroy();
 
-    const history = data.vitalsHistory[p.id];
-    const labels = history.map(h => h.date);
-    const scores = history.map(h => h.score);
-    const color = riskColor(p.currentRisk);
+    const colors = {
+      red: '#F87171',
+      yellow: '#FBBF24',
+      green: '#34D399'
+    };
+    const cHex = colors[rColor] || '#E5C383';
 
     chartInstances.trend = new Chart(canvas, {
       type: 'line',
       data: {
-        labels,
-        datasets: [
-          {
-            label: 'Recovery Score',
-            data: scores,
-            borderColor: color,
-            backgroundColor: `${color}18`,
-            borderWidth: 2.5,
-            tension: 0.45,
-            fill: true,
-            pointBackgroundColor: color,
-            pointRadius: 4,
-            pointHoverRadius: 6
-          },
-          {
-            label: 'Target (70)',
-            data: Array(labels.length).fill(70),
-            borderColor: 'rgba(100,116,139,0.6)',
-            borderDash: [6, 4],
-            borderWidth: 1.5,
-            pointRadius: 0,
-            fill: false
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { labels: { color: '#94a3b8', font: { size: 12 } } },
-          tooltip: { backgroundColor: 'rgba(15,23,42,0.92)', titleColor: '#94a3b8', bodyColor: '#e2e8f0', borderColor: 'rgba(56,189,248,0.3)', borderWidth: 1 }
-        },
-        scales: {
-          x: { ticks: { color: '#64748b', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
-          y: { min: 0, max: 100, ticks: { color: '#64748b', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
-        }
-      }
-    });
-  }
-
-  // ─── Wound Timeline ───────────────────────────────────────────
-  function renderWoundTimeline(p) {
-    const container = document.getElementById('wound-timeline');
-    if (!container) return;
-
-    const stages = data.woundImages[p.woundStage] || data.woundImages['healing'];
-    container.innerHTML = `
-      <div class="card-title">🩺 Wound Progression — ${p.name}</div>
-      <div class="timeline-header"><span class="timeline-stage stage-${p.woundStage}">${p.woundStage.toUpperCase()}</span></div>
-      <div class="timeline-items">
-        ${stages.map((stage, i) => `
-          <div class="timeline-item ${i === stages.length - 1 ? 'current' : ''}">
-            <div class="timeline-dot ${i === stages.length - 1 ? 'dot-current' : ''}"></div>
-            <div class="timeline-card">
-              <div class="timeline-wound-visual wound-vis-${p.woundStage} ${i === stages.length - 1 ? 'wound-latest' : ''}">
-                <div class="wound-icon">${i === stages.length - 1 && p.woundStage === 'infected' ? '🔴' : i === stages.length - 1 && p.woundStage === 'at-risk' ? '🟡' : '🟢'}</div>
-                <div class="wound-label">${stage.label}</div>
-              </div>
-              <p class="timeline-desc">${stage.description}</p>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-
-  // ─── AI Summary Panel ─────────────────────────────────────────
-  function renderAISummary(p) {
-    const panel = document.getElementById('ai-summary');
-    if (!panel) return;
-
-    const history = data.vitalsHistory[p.id];
-    const trend = ai.analyzeTrend(history);
-    const summary = ai.generateWeeklySummary(p, history);
-    const risk = ai.generateRiskCategory(p.recoveryScore, trend);
-    const eta = ai.predictRecoveryCompletion(p, trend);
-
-    panel.innerHTML = `
-      <div class="ai-header">
-        <span class="ai-brain-icon">🤖</span>
-        <div>
-          <h4>AI Clinical Summary — ${p.name}</h4>
-          <p class="ai-sub">Generated ${new Date().toLocaleTimeString()}</p>
-        </div>
-      </div>
-
-      <div class="ai-risk-block ai-risk-${risk.color}">
-        <span class="ai-risk-label">Risk Category</span>
-        <span class="ai-risk-value">${risk.category}</span>
-        <span class="ai-urgency">Action: ${risk.urgency.toUpperCase()}</span>
-      </div>
-
-      <div class="ai-stats-row">
-        <div class="ai-stat"><span>7-Day Avg</span><strong>${summary.averageScore}</strong></div>
-        <div class="ai-stat"><span>Trend</span><strong class="trend-${summary.trend}">${summary.trend}</strong></div>
-        <div class="ai-stat"><span>Confidence</span><strong>${eta.confidence}</strong></div>
-        <div class="ai-stat"><span>Days Left</span><strong>${eta.daysRemaining}</strong></div>
-      </div>
-
-      <div class="ai-highlights">
-        <h5>AI Observations</h5>
-        ${summary.highlights.map(h => `<p class="ai-hl-item">• ${h}</p>`).join('')}
-      </div>
-
-      <div class="ai-recommendation">
-        <span>📋 Recommendation:</span> ${summary.recommendation}
-      </div>
-
-      <div class="ai-eta">
-        <span>🗓 Projected Recovery:</span> <strong>${eta.eta}</strong> — ${eta.message}
-      </div>
-    `;
-  }
-
-  // ─── Analytics View ───────────────────────────────────────────
-  function renderAnalyticsView() {
-    renderAutomationStats();
-    renderScoreDistribution();
-  }
-
-  // ─── Automation Stats Panel ───────────────────────────────────
-  function renderAutomationStats() {
-    const panelIds = ['automation-panel-analytics'];
-    const stats = data.automationStats;
-
-    panelIds.forEach(panelId => {
-      const panel = document.getElementById(panelId);
-      if (!panel) return;
-
-      panel.innerHTML = `
-          <div class="card-title">⚡ Automation Stats</div>
-          <div class="auto-stats-grid">
-            ${autoStat('Nursing Hours Saved', stats.nursingHoursSaved, 'hrs', '🩺', `Equivalent to ${Math.round(stats.nursingHoursSaved / 8)} full shifts automated`)}
-            ${autoStat('Alerts Dispatched', stats.alertsDispatched, '', '📡', 'Real-time escalation without manual intervention')}
-            ${autoStat('Readmissions Prevented', stats.readmissionsPrevented, '', '🏥', 'Estimated clinical intervention savings')}
-            ${autoStat('Check-ins Received', stats.checkInsReceived, '', '✅', 'Patient-submitted and AI-analyzed remotely')}
-            ${autoStat('Escalations Triggered', stats.escalationsTriggered, '', '🚨', 'High-risk events requiring immediate action')}
-            ${autoStat('Avg Response Time', 0, '', '⏱', `System average: ${stats.avgResponseTime}`)}
-          </div>
-        `;
-
-      // Animate stats in
-      setTimeout(() => {
-        panel.querySelectorAll('.auto-stat-value').forEach(el => {
-          const target = parseInt(el.getAttribute('data-target'));
-          if (isNaN(target) || target === 0) {
-            el.textContent = el.getAttribute('data-static') || el.textContent;
-            return;
-          }
-          let current = 0;
-          const step = Math.ceil(target / 40);
-          const interval = setInterval(() => {
-            current = Math.min(current + step, target);
-            el.textContent = current + (el.getAttribute('data-suffix') || '');
-            if (current >= target) clearInterval(interval);
-          }, 40);
-        });
-      }, 400);
-    });
-  }
-
-  function autoStat(label, value, suffix, icon, note) {
-    return `
-      <div class="auto-stat-card">
-        <span class="auto-stat-icon">${icon}</span>
-        <div class="auto-stat-info">
-          <span class="auto-stat-label">${label}</span>
-          <span class="auto-stat-value" data-target="${value}" data-suffix="${suffix}">${value > 0 ? '0' + suffix : note.split(':')[1]?.trim() || '—'}</span>
-          <span class="auto-stat-note">${note}</span>
-        </div>
-      </div>
-    `;
-  }
-
-  // ─── Score Distribution Chart ─────────────────────────────────
-  function renderScoreDistribution() {
-    const canvas = document.getElementById('benchmark-chart-analytics');
-    if (!canvas || typeof Chart === 'undefined') return;
-
-    if (chartInstances.benchmarkAnalytics) { chartInstances.benchmarkAnalytics.destroy(); }
-
-    const patients = data.patients;
-    const labels = patients.map(p => p.name.split(' ')[0]);
-    const scores = patients.map(p => p.recoveryScore);
-    const colors = patients.map(p => riskColor(p.currentRisk));
-
-    chartInstances.benchmarkAnalytics = new Chart(canvas, {
-      type: 'bar',
-      data: {
-        labels,
+        labels: history.map(x => x.date),
         datasets: [{
-          label: 'Recovery Score',
-          data: scores,
-          backgroundColor: colors.map(c => c + '99'),
-          borderColor: colors,
-          borderWidth: 2,
-          borderRadius: 6
+          label: 'Score',
+          data: history.map(x => x.score),
+          borderColor: cHex,
+          backgroundColor: `${cHex}20`,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: cHex,
+          pointRadius: 4,
+          pointBorderWidth: 0
+        }, {
+          label: 'Baseline (70)',
+          data: Array(history.length).fill(70),
+          borderColor: 'rgba(255,255,255,0.15)',
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          borderWidth: 2
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: 'rgba(15,23,42,0.92)',
-            titleColor: '#94a3b8',
-            bodyColor: '#e2e8f0',
-            borderColor: 'rgba(56,189,248,0.3)',
-            borderWidth: 1,
-            callbacks: {
-              label: ctx => ` Score: ${ctx.parsed.y}/100`
-            }
-          }
-        },
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
         scales: {
-          x: { ticks: { color: '#94a3b8', font: { size: 12 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
-          y: { min: 0, max: 100, ticks: { color: '#64748b', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+          x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#9CA3AF' } },
+          y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#9CA3AF' } }
         }
       }
     });
   }
 
-  // ─── Search Filter ────────────────────────────────────────────
-  document.getElementById('patient-search')?.addEventListener('input', function () {
-    const q = this.value.toLowerCase();
-    document.querySelectorAll('.patient-item').forEach(item => {
-      const name = item.querySelector('.patient-item-name')?.textContent?.toLowerCase() || '';
-      item.style.display = name.includes(q) ? '' : 'none';
+  // ─── WOUND SUB-COMPONENT ─────────────────────────────────────
+  function populateWoundTimeline(p) {
+    const el = document.getElementById('wound-track');
+    if (!el) return;
+
+    const stages = data.woundImages[p.woundStage] || data.woundImages['healing'];
+
+    el.innerHTML = stages.map((st, i) => {
+      const isCurrent = (i === stages.length - 1);
+      const icon = isCurrent && p.woundStage === 'infected' ? '🔴' : isCurrent && p.woundStage === 'at-risk' ? '🟡' : '🟢';
+      return `
+        <div class="wound-stage-card ${isCurrent ? 'current' : ''}">
+          <div class="ws-icon">${icon}</div>
+          <div class="ws-label">${st.label}</div>
+          <div class="ws-desc">${st.description}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ─── ANALYTICS ───────────────────────────────────────────────
+  function renderAnalyticsView() {
+    // 1. Chart
+    const canvas = document.getElementById('benchmark-chart-analytics');
+    if (canvas && typeof Chart !== 'undefined') {
+      if (chartInstances.benchmarkAnalytics) chartInstances.benchmarkAnalytics.destroy();
+
+      const colors = { red: '#F87171', yellow: '#FBBF24', green: '#34D399' };
+
+      chartInstances.benchmarkAnalytics = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: sortedPatients.map(x => x.name.split(' ')[0]),
+          datasets: [{
+            data: sortedPatients.map(x => x.recoveryScore),
+            backgroundColor: sortedPatients.map(x => colors[x.currentRisk]),
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9CA3AF' } },
+            y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#9CA3AF' } }
+          }
+        }
+      });
+    }
+
+    // 2. Data Table
+    const tbody = document.getElementById('daily-patient-rows');
+    if (tbody) {
+      tbody.innerHTML = sortedPatients.map(p => `
+        <tr>
+          <td class="td-name">
+            <span style="color:var(--risk-${p.currentRisk}); margin-right:6px">●</span>
+            ${p.name}
+          </td>
+          <td>${p.procedure}</td>
+          <td>${p.daysPostOp}</td>
+          <td class="td-mono">${p.vitals.heartRate} <small>bpm</small></td>
+          <td class="td-mono">${p.vitals.temperature} <small>°C</small></td>
+          <td class="td-mono">${p.vitals.oxygenSaturation} <small>%</small></td>
+          <td class="td-mono">${p.vitals.bloodPressure}</td>
+          <td class="td-mono" style="${p.vitals.painLevel > 5 ? 'color:var(--risk-red)' : ''}">${p.vitals.painLevel}/10</td>
+          <td class="td-mono" style="color:var(--risk-${p.currentRisk}); font-weight:700">${p.recoveryScore}</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  // ─── SEARCH ──────────────────────────────────────────────────
+  document.getElementById('patient-search')?.addEventListener('input', function (e) {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('.patient-card').forEach(el => {
+      const name = el.querySelector('.p-name').textContent.toLowerCase();
+      el.style.display = name.includes(q) ? 'flex' : 'none';
     });
   });
 

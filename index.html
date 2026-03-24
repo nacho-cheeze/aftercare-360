@@ -4,181 +4,347 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AfterCare 360 — Automated Recovery. Intelligent Care.</title>
+  <title>AfterCare 360 — Intelligent Post-Surgical Recovery</title>
   <meta name="description"
-    content="AfterCare 360 uses AI-powered wearable technology to monitor post-surgical recovery, reduce complications, and prevent hospital readmissions automatically." />
+    content="AfterCare 360 uses AI-powered wearable technology to monitor post-surgical recovery, detect complications early, and keep your doctor informed — automatically, 24/7." />
   <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
   <style>
-    /* Landing-specific styles */
+    /* ── Design Tokens ── */
+    :root {
+      --bg: #0A0A0C;
+      --bg-2: #111115;
+      --bg-card: #16161A;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-hi: rgba(255, 255, 255, 0.13);
+
+      --text: #F0EEF6;
+      --text-sub: #8A8A9A;
+      --text-muted: #555566;
+
+      --gold: #C9A96E;
+      --gold-dim: rgba(201, 169, 110, 0.12);
+      --gold-glow: rgba(201, 169, 110, 0.25);
+
+      --emerald: #22C55E;
+      --ruby: #EF4444;
+      --amber: #F59E0B;
+
+      --font: 'Inter', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+
+      --r-sm: 8px;
+      --r-md: 14px;
+      --r-lg: 22px;
+      --r-full: 9999px;
+
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --glow: 0 0 40px rgba(201, 169, 110, 0.08);
+    }
+
+    /* ── Reset ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    img {
+      display: block;
+      max-width: 100%
+    }
+
+    button {
+      font-family: var(--font);
+      cursor: pointer;
+      border: none;
+      background: none
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 1.5rem
+    }
+
+    .section {
+      padding: 6rem 0
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(201, 169, 110, 0.2);
+      border-radius: 3px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(201, 169, 110, 0.35)
+    }
+
+    /* ════ NAVBAR ════ */
+    #navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 2rem;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    #navbar.scrolled {
+      background: rgba(10, 10, 12, 0.94);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1A1A1E, #2A2A30);
+      border: 1px solid var(--border-hi);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .nav-logo-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid rgba(201, 169, 110, 0.2);
+      padding: 2px 8px;
+      border-radius: var(--r-full);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none
+    }
+
+    .nav-links a {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-sub);
+      transition: color 0.2s
+    }
+
+    .nav-links a:hover {
+      color: var(--text)
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.5rem;
+      border-radius: var(--r-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #A07840);
+      color: #0A0A0C;
+      box-shadow: 0 4px 20px var(--gold-glow);
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px var(--gold-glow)
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border-color: var(--border-hi)
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid rgba(201, 169, 110, 0.3);
+    }
+
+    .btn-outline:hover {
+      background: var(--gold-dim);
+      border-color: rgba(201, 169, 110, 0.5)
+    }
+
+    /* Mobile menu toggle */
+    #menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: var(--r-sm);
+      font-size: 1rem;
+    }
+
+    #mobile-menu {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: rgba(10, 10, 12, 0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      z-index: 99;
+    }
+
+    #mobile-menu.open {
+      display: block
+    }
+
+    #mobile-menu a {
+      display: block;
+      padding: 0.75rem 0;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem
+    }
+
+    /* ════ HERO ════ */
     .hero {
-      position: relative;
       min-height: 100vh;
       display: flex;
       align-items: center;
+      position: relative;
       overflow: hidden;
-    }
-
-    #hero-canvas {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
+      padding-top: 80px;
     }
 
     .hero-bg {
       position: absolute;
       inset: 0;
       z-index: 0;
-      background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(56, 189, 248, 0.09) 0%, rgba(129, 140, 248, 0.06) 40%, transparent 70%),
-        radial-gradient(ellipse 60% 80% at 20% 80%, rgba(45, 212, 191, 0.05) 0%, transparent 60%),
-        linear-gradient(160deg, #050d1f 0%, #07122a 50%, #040c1a 100%);
+      background:
+        radial-gradient(ellipse 70% 70% at 65% 40%, rgba(201, 169, 110, 0.04) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(34, 197, 94, 0.03) 0%, transparent 50%),
+        linear-gradient(180deg, #0A0A0C 0%, #0D0D11 100%);
     }
 
-    .hero-content {
+    /* Subtle grid overlay */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 60% 40%, black 0%, transparent 70%);
+    }
+
+    .hero-inner {
       position: relative;
       z-index: 1;
-      max-width: 700px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      width: 100%;
     }
 
-    .hero-eyebrow {
+    .hero-tag {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      font-size: 0.78rem;
+      gap: 0.45rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--color-primary);
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(201, 169, 110, 0.2);
+      padding: 5px 14px;
+      border-radius: var(--r-full);
       margin-bottom: 1.75rem;
     }
 
-    .hero h1 {
-      font-size: clamp(2.5rem, 7vw, 5rem);
-      font-weight: 900;
-      line-height: 1.06;
-      margin-bottom: 1.25rem;
-    }
-
-    .hero-sub {
-      font-size: 1.12rem;
-      color: var(--color-text-sub);
-      max-width: 560px;
-      line-height: 1.8;
-      margin-bottom: 2.5rem;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .hero-stats {
-      display: flex;
-      gap: 2.5rem;
-      margin-top: 3.5rem;
-      flex-wrap: wrap;
-    }
-
-    .hero-stat {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .hero-stat-num {
-      font-size: 2rem;
-      font-weight: 900;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--color-primary);
-      line-height: 1;
-    }
-
-    .hero-stat-label {
-      font-size: 0.78rem;
-      color: var(--color-text-muted);
-      margin-top: 2px;
-    }
-
-    .hero-visual {
-      position: absolute;
-      right: -2%;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 1;
-      width: 45%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .hero-card {
-      padding: 1.25rem 1.5rem;
-      border-radius: 16px;
-      animation: float 4s ease-in-out infinite;
-    }
-
-    .hero-card:nth-child(2) {
-      animation-delay: -2s;
-    }
-
-    .hero-card-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--color-text-sub);
-      margin-bottom: 0.6rem;
-    }
-
-    .hero-card-value {
-      font-size: 1.6rem;
-      font-weight: 900;
-      color: var(--color-green);
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .hero-card-sub {
-      font-size: 0.75rem;
-      color: var(--color-text-muted);
-      margin-top: 3px;
-    }
-
-    @keyframes float {
-
-      0%,
-      100% {
-        transform: translateY(-50%) translateX(0)
-      }
-
-      50% {
-        transform: translateY(-50%) translateX(-8px)
-      }
-    }
-
-    .live-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.75rem;
-      color: var(--color-green);
-      font-weight: 600;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
+    .hero-tag-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--color-green);
-      animation: sysPulse 1.2s ease-in-out infinite;
+      background: var(--emerald);
+      animation: pulse-dot 1.5s ease-in-out infinite
     }
 
-    @keyframes sysPulse {
+    @keyframes pulse-dot {
 
       0%,
       100% {
@@ -188,172 +354,533 @@
 
       50% {
         opacity: 0.5;
-        transform: scale(1.3)
+        transform: scale(1.4)
       }
     }
 
-    /* How It Works */
-    .how-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.5rem;
+    .hero-title {
+      font-size: clamp(2.6rem, 5.5vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1.07;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.25rem;
     }
 
-    .how-step {
-      padding: 2rem;
-      text-align: center;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      transition: all 0.3s;
-      position: relative;
-      overflow: hidden;
+    .hero-title em {
+      font-style: normal;
+      background: linear-gradient(120deg, var(--gold) 0%, #E8C88C 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
-    .how-step::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 60px;
-      height: 2px;
-      background: linear-gradient(to right, transparent, var(--color-primary), transparent);
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-sub);
+      max-width: 480px;
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
     }
 
-    .how-step:hover {
-      transform: translateY(-5px);
-      border-color: rgba(56, 189, 248, 0.18);
+    .hero-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 3rem
     }
 
-    .how-number {
-      width: 44px;
-      height: 44px;
+    .hero-proof {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .proof-item {}
+
+    .proof-num {
+      font-size: 1.75rem;
+      font-weight: 900;
+      font-family: var(--mono);
+      color: var(--text);
+      letter-spacing: -0.02em;
+      display: block;
+    }
+
+    .proof-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px
+    }
+
+    /* Hero right: Live panel mock */
+    .hero-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow), var(--glow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .hp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hp-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted)
+    }
+
+    .hp-live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: var(--color-primary-dim);
-      border: 1.5px solid rgba(56, 189, 248, 0.2);
-      color: var(--color-primary);
-      font-size: 1.1rem;
-      font-weight: 800;
+      background: var(--emerald);
+      animation: pulse-dot 1.4s ease-in-out infinite;
+    }
+
+    .hp-patient {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .hp-patient:hover {
+      border-color: var(--border-hi)
+    }
+
+    .hp-patient.active {
+      border-color: rgba(201, 169, 110, 0.25);
+      background: rgba(201, 169, 110, 0.04)
+    }
+
+    .hp-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
     }
 
-    .how-title {
+    .av-green {
+      background: rgba(34, 197, 94, 0.12);
+      color: var(--emerald);
+      border: 1px solid rgba(34, 197, 94, 0.2)
+    }
+
+    .av-yellow {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.2)
+    }
+
+    .av-red {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--ruby);
+      border: 1px solid rgba(239, 68, 68, 0.2)
+    }
+
+    .hp-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: block
+    }
+
+    .hp-meta {
+      font-size: 0.7rem;
+      color: var(--text-sub)
+    }
+
+    .hp-score {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .score-green {
+      color: var(--emerald)
+    }
+
+    .score-yellow {
+      color: var(--amber)
+    }
+
+    .score-red {
+      color: var(--ruby)
+    }
+
+    .hp-vitals {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hpv {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .hpv-label {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em
+    }
+
+    .hpv-val {
       font-size: 0.95rem;
       font-weight: 700;
-      margin-bottom: 0.5rem;
+      font-family: var(--mono)
     }
 
-    .how-desc {
-      font-size: 0.83rem;
-      color: var(--color-text-sub);
-      line-height: 1.7;
+    /* ════ DIVIDER ════ */
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border-hi), transparent);
+      border: none;
+      margin: 0
     }
 
-    /* Funding Section */
-    .funding-section {
-      background: linear-gradient(135deg, rgba(129, 140, 248, 0.05) 0%, rgba(56, 189, 248, 0.04) 100%);
-      border-top: 1px solid var(--color-border);
-      border-bottom: 1px solid var(--color-border);
-    }
-
-    .funding-card {
-      padding: 2rem;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .funding-icon {
-      font-size: 2rem;
+    /* ════ SECTION LABEL ════ */
+    .sec-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(201, 169, 110, 0.18);
+      padding: 4px 14px;
+      border-radius: var(--r-full);
       margin-bottom: 1rem;
     }
 
-    .funding-title {
-      font-size: 1.05rem;
+    /* ════ HOW IT WORKS ════ */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 3rem;
+    }
+
+    .step {
+      padding: 1.75rem;
+      border-radius: var(--r-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .step:hover {
+      border-color: var(--border-hi);
+      transform: translateY(-4px)
+    }
+
+    .step-num {
+      font-size: 0.65rem;
       font-weight: 700;
-      margin-bottom: 0.5rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(201, 169, 110, 0.2);
+      padding: 3px 10px;
+      border-radius: var(--r-full);
+      margin-bottom: 1rem;
+      display: inline-block;
     }
 
-    .funding-desc {
-      font-size: 0.88rem;
-      color: var(--color-text-sub);
-      line-height: 1.7;
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem
     }
 
-    /* CTA Section */
-    .cta-section {
+    .step-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.7
+    }
+
+    /* ════ FEATURES ════ */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 3rem;
+    }
+
+    .feat {
+      padding: 1.75rem;
+      border-radius: var(--r-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .feat:hover {
+      border-color: rgba(201, 169, 110, 0.2);
+      box-shadow: 0 4px 24px rgba(201, 169, 110, 0.04)
+    }
+
+    .feat-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem
+    }
+
+    .feat-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem
+    }
+
+    .feat-desc {
+      font-size: 0.83rem;
+      color: var(--text-sub);
+      line-height: 1.7
+    }
+
+    /* ════ IMPACT BAND ════ */
+    .impact-band {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 0;
+    }
+
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .impact-num {
+      font-size: 2.4rem;
+      font-weight: 900;
+      font-family: var(--mono);
+      color: var(--gold);
+      letter-spacing: -0.03em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .impact-label {
+      font-size: 0.78rem;
+      color: var(--text-muted)
+    }
+
+    /* ════ WHY FUND ════ */
+    .fund-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-top: 3rem;
+    }
+
+    .fund-card {
+      padding: 2rem;
+      border-radius: var(--r-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s;
+    }
+
+    .fund-card:hover {
+      border-color: var(--border-hi)
+    }
+
+    .fund-icon {
+      font-size: 1.75rem;
+      margin-bottom: 1rem
+    }
+
+    .fund-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem
+    }
+
+    .fund-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.7
+    }
+
+    /* ════ CTA ════ */
+    .cta-block {
       text-align: center;
       padding: 5rem 0;
     }
 
-    .cta-section h2 {
+    .cta-block h2 {
       margin-bottom: 1rem;
+      font-size: clamp(1.8rem, 4vw, 2.8rem)
     }
 
-    .cta-section p {
-      color: var(--color-text-sub);
-      margin-bottom: 2.5rem;
-      font-size: 1rem;
-      max-width: 500px;
-      margin-left: auto;
-      margin-right: auto;
+    .cta-block p {
+      color: var(--text-sub);
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.8
     }
 
-    .cta-buttons {
+    .cta-actions {
       display: flex;
-      gap: 1.25rem;
+      gap: 1rem;
       justify-content: center;
-      flex-wrap: wrap;
+      flex-wrap: wrap
     }
 
-    .cta-btn {
-      padding: 1rem 2.5rem;
-      border-radius: 999px;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    /* Metric Ticker */
-    .ticker-row {
-      display: flex;
-      gap: 1.5rem;
-      overflow: hidden;
-      padding: 1rem 0;
-    }
-
-    .ticker-item {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 999px;
-      padding: 0.4rem 1rem;
-      white-space: nowrap;
+    /* ════ FOOTER ════ */
+    .footer {
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 0;
+      text-align: center;
+      color: var(--text-muted);
       font-size: 0.82rem;
     }
 
-    .ticker-item .live-dot {
-      flex-shrink: 0;
+    .footer-logo {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.4rem
     }
 
-    @media (max-width: 900px) {
-      .hero-visual {
-        display: none;
+    .footer-logo span {
+      color: var(--gold)
+    }
+
+    .footer a {
+      color: var(--text-muted);
+      transition: color 0.2s
+    }
+
+    .footer a:hover {
+      color: var(--text)
+    }
+
+    /* ════ REVEAL ANIMATION ════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease
+    }
+
+    .revealed {
+      opacity: 1;
+      transform: none
+    }
+
+    /* ════ TOAST ════ */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: var(--r-sm);
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0)
+    }
+
+    /* ════ RESPONSIVE ════ */
+    @media(max-width:900px) {
+      .hero-inner {
+        grid-template-columns: 1fr
+      }
+
+      .hero-right {
+        display: none
+      }
+
+      .steps-grid,
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .impact-grid {
+        grid-template-columns: repeat(2, 1fr)
       }
     }
 
-    @media (max-width: 600px) {
-      .hero h1 {
-        font-size: 2.2rem;
+    @media(max-width:680px) {
+
+      .nav-links,
+      .nav-actions {
+        display: none
       }
 
-      .hero-actions {
-        flex-direction: column;
+      #menu-toggle {
+        display: block
+      }
+
+      .steps-grid,
+      .features-grid,
+      .fund-grid {
+        grid-template-columns: 1fr
+      }
+
+      .impact-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .section {
+        padding: 3.5rem 0
       }
     }
   </style>
@@ -361,12 +888,12 @@
 
 <body>
 
-  <!-- â”€â”€ Navbar â”€â”€ -->
+  <!-- ── NAVBAR ── -->
   <nav id="navbar">
     <a href="index.html" class="nav-logo">
-      <img src="assets/logo.png" alt="AfterCare 360 Logo" onerror="this.style.display='none'">
-      <span>AfterCare<span style="color:var(--color-primary)">360</span></span>
-      <span class="logo-badge">BETA</span>
+      <div class="nav-logo-mark">A</div>
+      AfterCare<span style="color:var(--gold)">360</span>
+      <span class="nav-logo-badge">BETA</span>
     </a>
     <ul class="nav-links">
       <li><a href="#how-it-works">How It Works</a></li>
@@ -374,12 +901,15 @@
       <li><a href="#funding">Why Funding Matters</a></li>
     </ul>
     <div class="nav-actions">
-      <span class="live-indicator"><span class="live-dot"></span> System Active</span>
-      <a href="watch-os.html" class="btn-secondary">Patient Portal</a>
-      <a href="doctor-dashboard.html" class="btn-primary">Doctor Dashboard</a>
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--emerald);font-weight:600">
+        <span class="live-dot"></span>System Active
+      </div>
+      <a href="watch-os.html" class="btn btn-ghost">Patient Portal</a>
+      <a href="doctor-dashboard.html" class="btn btn-gold">Doctor Dashboard</a>
     </div>
     <button id="menu-toggle" aria-label="Open menu">☰</button>
   </nav>
+
   <div id="mobile-menu">
     <a href="#how-it-works">How It Works</a>
     <a href="#features">Features</a>
@@ -389,315 +919,323 @@
     <a href="help.html">Patient Help</a>
   </div>
 
-  <!-- â”€â”€ Hero â”€â”€ -->
+  <!-- ════ HERO ════ -->
   <section class="hero">
     <div class="hero-bg"></div>
-    <canvas id="hero-canvas"></canvas>
     <div class="container" style="width:100%">
-      <div class="hero-content">
-        <div class="hero-eyebrow">Healthcare Automation • AI-Powered Recovery</div>
-        <h1>
-          Post-Surgery Care,<br>
-          <span class="text-gradient">Reimagined.</span>
-        </h1>
-        <p class="hero-sub">
-          AfterCare 360 uses wearable AI technology to monitor your recovery at home, detect complications before they
-          escalate, and keep your doctor informed — automatically, 24/7.
-        </p>
-        <div class="hero-actions">
-          <a href="watch-os.html" class="btn-primary cta-btn">Patient Portal &rarr;</a>
-          <a href="doctor-dashboard.html" class="btn-secondary">Doctor Dashboard</a>
-          <a href="help.html" class="btn-ghost">Help & Guides</a>
-        </div>
-        <div class="hero-stats reveal">
-          <div class="hero-stat">
-            <span class="hero-stat-num" data-target="94" data-suffix="%">0%</span>
-            <span class="hero-stat-label">Complication Detection Rate</span>
-          </div>
-          <div class="hero-stat">
-            <span class="hero-stat-num" data-target="142" data-suffix=" hrs">0 hrs</span>
-            <span class="hero-stat-label">Manual Nursing Work Automated</span>
-          </div>
-          <div class="hero-stat">
-            <span class="hero-stat-num" data-target="4" data-suffix=" patients">0 patients</span>
-            <span class="hero-stat-label">Readmissions Prevented</span>
-          </div>
-          <div class="hero-stat">
-            <span class="hero-stat-num" data-target="24" data-suffix="/7">0/7</span>
-            <span class="hero-stat-label">Automated Monitoring</span>
-          </div>
-        </div>
-      </div>
+      <div class="hero-inner">
 
-      <!-- Floating Cards -->
-      <div class="hero-visual">
-        <div class="glass hero-card" style="align-self:flex-end; max-width:280px;">
-          <div class="hero-card-label"><span class="live-dot"
-              style="display:inline-block;width:6px;height:6px;background:var(--color-green);border-radius:50%;margin-right:4px;"></span>
-            Live Recovery Score</div>
-          <div class="hero-card-value">84<span style="font-size:1rem;color:var(--color-text-sub)">/100</span></div>
-          <div class="hero-card-sub">Margaret O. — Day 8 Post-Op · Knee Replacement</div>
-        </div>
-        <div class="glass hero-card" style="max-width:260px;">
-          <div class="hero-card-label">AI Alert Dispatched</div>
-          <div style="font-size:0.88rem;color:#fca5a5;line-height:1.5">Elevated temp (38.4°C) detected for Patient
-            Fatima A. — Doctor automatically notified.</div>
-          <div class="hero-card-sub" style="margin-top:0.5rem">06:20 AM · Automated</div>
-        </div>
-        <div class="glass hero-card" style="align-self:flex-end; max-width:280px;">
-          <div class="hero-card-label">Recovery Trend</div>
-          <div style="display:flex;gap:4px;align-items:flex-end;height:40px;margin-bottom:6px;">
-            <div style="width:14px;background:rgba(56,189,248,0.3);border-radius:3px;height:55%"></div>
-            <div style="width:14px;background:rgba(56,189,248,0.4);border-radius:3px;height:65%"></div>
-            <div style="width:14px;background:rgba(56,189,248,0.5);border-radius:3px;height:72%"></div>
-            <div style="width:14px;background:rgba(56,189,248,0.6);border-radius:3px;height:78%"></div>
-            <div style="width:14px;background:rgba(56,189,248,0.7);border-radius:3px;height:82%"></div>
-            <div style="width:14px;background:var(--color-primary);border-radius:3px;height:88%"></div>
-            <div style="width:14px;background:var(--color-green);border-radius:3px;height:100%"></div>
+        <!-- Left copy -->
+        <div class="hero-left">
+          <div class="hero-tag">
+            <span class="hero-tag-dot"></span>
+            AI-Powered Recovery Monitoring
           </div>
-          <div class="hero-card-sub">&nearr; +22 points this week · Improving</div>
+          <h1 class="hero-title">
+            Post-Surgery Care,<br>
+            <em>Reimagined.</em>
+          </h1>
+          <p class="hero-sub">
+            AfterCare 360 passively monitors your recovery at home — detecting complications before they escalate and
+            keeping your doctor informed, automatically.
+          </p>
+          <div class="hero-actions">
+            <a href="watch-os.html" class="btn btn-gold">Patient Portal →</a>
+            <a href="doctor-dashboard.html" class="btn btn-ghost">Doctor Dashboard</a>
+            <a href="help.html" class="btn btn-ghost">Help &amp; Guides</a>
+          </div>
+          <div class="hero-proof">
+            <div class="proof-item">
+              <span class="proof-num">94%</span>
+              <span class="proof-label">Complication Detection Rate</span>
+            </div>
+            <div class="proof-item">
+              <span class="proof-num">142h</span>
+              <span class="proof-label">Nursing Hours Automated</span>
+            </div>
+            <div class="proof-item">
+              <span class="proof-num">24/7</span>
+              <span class="proof-label">Passive Monitoring</span>
+            </div>
+          </div>
         </div>
+
+        <!-- Right: Live Dashboard Preview -->
+        <div class="hero-right">
+          <div class="hero-panel">
+            <div class="hp-header">
+              <span class="hp-title">Live Patient Monitor</span>
+              <span class="hp-live"><span class="live-dot"></span>3 Active</span>
+            </div>
+
+            <div class="hp-patient active">
+              <div class="hp-avatar av-red">NQ</div>
+              <div>
+                <span class="hp-name">Nalwanga Queen</span>
+                <span class="hp-meta">Cesarean Section · Day 5</span>
+              </div>
+              <span class="hp-score score-red">52</span>
+            </div>
+
+            <div class="hp-patient">
+              <div class="hp-avatar av-yellow">ME</div>
+              <div>
+                <span class="hp-name">Musoke Ethan</span>
+                <span class="hp-meta">Hernia Repair · Day 9</span>
+              </div>
+              <span class="hp-score score-yellow">68</span>
+            </div>
+
+            <div class="hp-patient">
+              <div class="hp-avatar av-green">AO</div>
+              <div>
+                <span class="hp-name">Apio Olivia</span>
+                <span class="hp-meta">Appendectomy · Day 14</span>
+              </div>
+              <span class="hp-score score-green">87</span>
+            </div>
+
+            <div class="hp-vitals">
+              <div class="hpv">
+                <span class="hpv-label">Heart Rate</span>
+                <span class="hpv-val" style="color:var(--ruby)">104 bpm</span>
+              </div>
+              <div class="hpv">
+                <span class="hpv-label">Temp</span>
+                <span class="hpv-val" style="color:var(--amber)">38.2°C</span>
+              </div>
+              <div class="hpv">
+                <span class="hpv-label">SpO₂</span>
+                <span class="hpv-val" style="color:var(--emerald)">97%</span>
+              </div>
+            </div>
+
+            <div
+              style="background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:9px;padding:10px 12px;font-size:0.75rem;color:#FCA5A5">
+              🚨 <strong>Alert:</strong> Nalwanga Queen — Blood Pressure Spike (160/95) · Auto-escalated
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </section>
 
-  <!-- â”€â”€ Ticker â”€â”€ -->
-  <div
-    style="background:rgba(5,13,31,0.9);border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);overflow:hidden;padding:0.75rem 0">
+  <hr class="divider">
+
+  <!-- ════ IMPACT BAND ════ -->
+  <div class="impact-band">
     <div class="container">
-      <div class="ticker-row" style="flex-wrap:wrap;gap:0.75rem">
-        <div class="ticker-item"><span class="live-dot" style="background:var(--color-green)"></span> 5 Patients
-          Monitored Live</div>
-        <div class="ticker-item">89 AI Analyses Completed</div>
-        <div class="ticker-item">23 Alerts Auto-Dispatched</div>
-        <div class="ticker-item">4 Readmissions Prevented</div>
-        <div class="ticker-item">142 Nursing Hours Saved</div>
-        <div class="ticker-item">All Data Encrypted &amp; Private</div>
+      <div class="impact-grid">
+        <div>
+          <span class="impact-num" data-target="5">5</span>
+          <span class="impact-label">Patients Monitored Live</span>
+        </div>
+        <div>
+          <span class="impact-num" data-target="89">89</span>
+          <span class="impact-label">AI Analyses Completed</span>
+        </div>
+        <div>
+          <span class="impact-num" data-target="4">4</span>
+          <span class="impact-label">Readmissions Prevented</span>
+        </div>
+        <div>
+          <span class="impact-num" data-target="142">142h</span>
+          <span class="impact-label">Nursing Hours Saved</span>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- â”€â”€ Problem Statement â”€â”€ -->
-  <section class="section reveal" id="problem">
-    <div class="container">
-      <div style="max-width:800px;margin:0 auto;text-align:center">
-        <div class="section-label">The Problem</div>
-        <h2>15% of Post-Surgery Patients are Readmitted <span class="text-gradient">Within 30 Days.</span></h2>
-        <p style="color:var(--color-text-sub);font-size:1.05rem;line-height:1.8;margin-top:1rem">
-          Most post-operative complications develop quietly at home — a slow-rising temperature, a worsening wound —
-          while patients wait for their next hospital appointment. By the time they seek care, the complication has
-          escalated. <strong style="color:var(--color-text)">AfterCare 360 eliminates that window.</strong>
-        </p>
-      </div>
+  <hr class="divider">
 
-      <div class="grid-3" style="margin-top:3rem">
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">Invisible Complication Window</div>
-          <div class="feature-desc">Days or weeks can pass between discharge and the next check-up. During this time,
-            infections, blood clots, and complications go undetected.</div>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">Overwhelmed Care Teams</div>
-          <div class="feature-desc">Nurses spend hours on manual follow-up calls that could be automated. Resources are
-            stretched, leaving high-risk patients without timely attention.</div>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">$26 Billion in Annual Costs</div>
-          <div class="feature-desc">Hospital readmissions cost the global healthcare system billions annually — most of
-            which are preventable with proactive, intelligent monitoring.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <hr class="glow-divider" />
-
-  <!-- â”€â”€ How It Works â”€â”€ -->
+  <!-- ════ HOW IT WORKS ════ -->
   <section class="section" id="how-it-works">
     <div class="container">
-      <div style="text-align:center;margin-bottom:3rem">
-        <div class="section-label">The Solution</div>
-        <h2>Automated Recovery, <span class="text-gradient">Step by Step</span></h2>
-        <p style="color:var(--color-text-sub);margin-top:0.75rem;max-width:540px;margin-left:auto;margin-right:auto">
+      <div style="max-width:580px">
+        <div class="sec-label">The Solution</div>
+        <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:-0.025em">
+          Automated Recovery,<br>Step by Step
+        </h2>
+        <p style="color:var(--text-sub);margin-top:0.75rem;line-height:1.8;font-size:0.97rem">
           From discharge to full recovery — AfterCare 360 works silently in the background so patients heal with
-          confidence and doctors stay informed.</p>
-      </div>
-
-      <div class="how-grid">
-        <div class="how-step reveal">
-          <div class="how-number">1</div>
-          <div class="how-title">Patient Discharged</div>
-          <div class="how-desc">Patient receives a pre-configured wearable monitoring device and is onboarded to the
-            AfterCare 360 system before leaving the hospital.</div>
-        </div>
-        <div class="how-step reveal">
-          <div class="how-number">2</div>
-          <div class="how-title">Daily Check-Ins</div>
-          <div class="how-desc">Each morning, the patient completes a 2-minute guided check-in: pain level, wound photo
-            scan, and mobility assessment — all from their phone.</div>
-        </div>
-        <div class="how-step reveal">
-          <div class="how-number">3</div>
-          <div class="how-title">AI Analyzes Data</div>
-          <div class="how-desc">The AI engine scores each submission using weighted vitals, wound analysis, and 7-day
-            trend detection. Risk is classified as Green, Yellow, or Red.</div>
-        </div>
-        <div class="how-step reveal">
-          <div class="how-number">4</div>
-          <div class="how-title">Automated Escalation</div>
-          <div class="how-desc">If risk thresholds are crossed, the system automatically dispatches alerts to the care
-            team — no human trigger required. Intervention happens within minutes.</div>
-        </div>
-        <div class="how-step reveal">
-          <div class="how-number">5</div>
-          <div class="how-title">Doctor Reviews Dashboard</div>
-          <div class="how-desc">Clinicians access a real-time command center showing all patients sorted by risk, AI
-            summaries, trend charts, and wound progression timelines.</div>
-        </div>
-        <div class="how-step reveal">
-          <div class="how-number">6</div>
-          <div class="how-title">Full Recovery</div>
-          <div class="how-desc">The AI tracks progress toward predicted completion, adjusting timelines based on real
-            trends. Patients and doctors celebrate informed, complication-free recovery.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <hr class="glow-divider" />
-
-  <!-- â”€â”€ Features â”€â”€ -->
-  <section class="section" id="features">
-    <div class="container">
-      <div style="text-align:center;margin-bottom:3rem">
-        <div class="section-label">AI Capabilities</div>
-        <h2>Intelligent by Design. <span class="text-gradient">Medical-Grade</span> Logic.</h2>
-      </div>
-      <div class="grid-3">
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">Recovery Score Engine</div>
-          <div class="feature-desc">Six weighted vital parameters — temperature, heart rate, SpO₂, blood pressure, pain,
-            and wound condition — combined into a single 0–100 score updated continuously.</div>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">Wound Intelligence</div>
-          <div class="feature-desc">AI analyzes wound images and reported symptoms to classify each case as healing,
-            at-risk, or infected — providing a visual progression timeline to clinicians.</div>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">Trend Analysis</div>
-          <div class="feature-desc">Linear regression across 7 days detects persistent decline even before individual
-            thresholds are crossed — predicting problems before they become emergencies.</div>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">Escalation Automation</div>
-          <div class="feature-desc">Risk persistence detection triggers automatic escalation protocols — critical
-            alerts dispatched to the care team without any manual step required.</div>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon"></div>
-          <div class="feature-title">Recovery Prediction</div>
-          <div class="feature-desc">The AI projects estimated recovery completion dates and confidence levels, helping
-            care teams plan interventions and set accurate patient expectations.</div>
-        </div>
-        <div class="feature-card reveal">
-          <div class="feature-icon">ðŸ¥</div>
-          <div class="feature-title">Doctor Command Center</div>
-          <div class="feature-desc">A real-time dashboard showing all patients auto-sorted by risk, with Chart.js trend
-            visualizations, AI summaries, and automation analytics.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <hr class="glow-divider" />
-
-  <!-- â”€â”€ Funding Section â”€â”€ -->
-  <section class="section funding-section" id="funding">
-    <div class="container">
-      <div style="text-align:center;margin-bottom:3rem">
-        <div class="section-label">Why Funding Matters</div>
-        <h2>Built on Vision. <span class="text-gradient">Ready to Scale.</span></h2>
-        <p style="color:var(--color-text-sub);max-width:580px;margin:1rem auto 0;font-size:1rem;line-height:1.8">
-          AfterCare 360 was built with limited resources, driven by a belief that every recovering patient deserves
-          intelligent, proactive care — regardless of geography or hospital capacity.
-          With proper funding, this prototype becomes infrastructure.
+          confidence.
         </p>
       </div>
 
-      <div class="grid-2" style="gap:1.5rem;margin-bottom:2rem">
-        <div class="funding-card reveal">
-          <div class="funding-icon">ðŸ—ï¸</div>
-          <div class="funding-title">Hospital-Scale Deployment</div>
-          <div class="funding-desc">Funding enables integration with existing Electronic Health Record (EHR) systems,
-            HL7 FHIR APIs, and hospital ward management platforms â€” transforming this prototype into production
-            hospital infrastructure.</div>
+      <div class="steps-grid">
+        <div class="step reveal">
+          <div class="step-num">Step 01</div>
+          <div class="step-title">Patient Discharged</div>
+          <div class="step-desc">Patient receives a pre-configured wearable monitoring device and is onboarded to the
+            AfterCare 360 system before leaving the hospital.</div>
         </div>
-        <div class="funding-card reveal">
-          <div class="funding-icon">ðŸŒ</div>
-          <div class="funding-title">Rural Healthcare Expansion</div>
-          <div class="funding-desc">With investment, AfterCare 360 can be deployed as a low-bandwidth mobile-first
-            platform for rural and underserved communities where specialist access is hours away â€” democratizing
-            post-surgical care.</div>
+        <div class="step reveal">
+          <div class="step-num">Step 02</div>
+          <div class="step-title">Daily Check-Ins</div>
+          <div class="step-desc">Each morning, the patient completes a guided 2-minute check-in: pain level, wound
+            status, and vital readings — all from their wrist.</div>
         </div>
-        <div class="funding-card reveal">
-          <div class="funding-icon"></div>
-          <div class="funding-title">AI Model Training</div>
-          <div class="funding-desc">Funding enables training clinical-grade machine learning models on real anonymized
+        <div class="step reveal">
+          <div class="step-num">Step 03</div>
+          <div class="step-title">AI Analyzes Data</div>
+          <div class="step-desc">The AI engine scores each submission using weighted vitals, wound analysis, and 7-day
+            trend detection. Risk is classified as Green, Yellow, or Red.</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">Step 04</div>
+          <div class="step-title">Automated Escalation</div>
+          <div class="step-desc">If risk thresholds are crossed, the system automatically dispatches alerts to the care
+            team. Intervention happens within minutes, not hours.</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">Step 05</div>
+          <div class="step-title">Doctor Reviews Dashboard</div>
+          <div class="step-desc">Clinicians access a real-time command center showing all patients sorted by risk, AI
+            summaries, trend charts, and wound progression timelines.</div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">Step 06</div>
+          <div class="step-title">Full Recovery</div>
+          <div class="step-desc">The AI tracks progress toward predicted completion, adjusting timelines based on real
+            trends. Patients and doctors celebrate complication-free recovery.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ════ FEATURES ════ -->
+  <section class="section" id="features">
+    <div class="container">
+      <div style="max-width:580px">
+        <div class="sec-label">AI Capabilities</div>
+        <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:-0.025em">
+          Intelligent by Design.<br>Medical-Grade Logic.
+        </h2>
+      </div>
+      <div class="features-grid">
+        <div class="feat reveal">
+          <div class="feat-icon">📊</div>
+          <div class="feat-title">Recovery Score Engine</div>
+          <div class="feat-desc">Six weighted vital parameters — temperature, heart rate, SpO₂, blood pressure, pain,
+            and wound condition — combined into a single 0–100 score.</div>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-icon">🩺</div>
+          <div class="feat-title">Wound Intelligence</div>
+          <div class="feat-desc">AI analyzes wound images and reported symptoms to classify each case as healing,
+            at-risk, or infected — with a visual progression timeline.</div>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-icon">📈</div>
+          <div class="feat-title">Trend Analysis</div>
+          <div class="feat-desc">Linear regression across 7 days detects persistent decline even before individual
+            thresholds are crossed — predicting problems before emergencies.</div>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-icon">🚨</div>
+          <div class="feat-title">Escalation Automation</div>
+          <div class="feat-desc">Risk persistence detection triggers automatic escalation protocols — critical alerts
+            dispatched to the care team without any manual step required.</div>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-icon">🔮</div>
+          <div class="feat-title">Recovery Prediction</div>
+          <div class="feat-desc">The AI projects estimated recovery completion dates and confidence levels, helping care
+            teams plan interventions and set accurate patient expectations.</div>
+        </div>
+        <div class="feat reveal">
+          <div class="feat-icon">🏥</div>
+          <div class="feat-title">Doctor Command Center</div>
+          <div class="feat-desc">A real-time dashboard showing all patients auto-sorted by risk, with trend
+            visualizations, AI clinical summaries, and daily vitals reporting.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ════ WHY FUNDING ════ -->
+  <section class="section" id="funding" style="background:var(--bg-2)">
+    <div class="container">
+      <div style="max-width:580px;margin-bottom:3rem">
+        <div class="sec-label">Why Funding Matters</div>
+        <h2 style="font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:-0.025em">
+          Built on Vision.<br>Ready to Scale.
+        </h2>
+        <p style="color:var(--text-sub);margin-top:1rem;line-height:1.8;font-size:0.97rem">
+          AfterCare 360 was built with limited resources, driven by a belief that every recovering patient deserves
+          intelligent, proactive care — regardless of geography or hospital capacity. With proper funding, this
+          prototype becomes infrastructure.
+        </p>
+      </div>
+      <div class="fund-grid">
+        <div class="fund-card reveal">
+          <div class="fund-icon">🏗️</div>
+          <div class="fund-title">Hospital-Scale Deployment</div>
+          <div class="fund-desc">Funding enables integration with existing Electronic Health Record systems, HL7 FHIR
+            APIs, and hospital ward management platforms — transforming this prototype into production hospital
+            infrastructure.</div>
+        </div>
+        <div class="fund-card reveal">
+          <div class="fund-icon">🌍</div>
+          <div class="fund-title">Rural Healthcare Expansion</div>
+          <div class="fund-desc">AfterCare 360 can be deployed as a low-bandwidth mobile-first platform for rural
+            communities where specialist access is hours away — democratizing post-surgical care across Uganda and
+            beyond.</div>
+        </div>
+        <div class="fund-card reveal">
+          <div class="fund-icon">🧠</div>
+          <div class="fund-title">AI Model Training</div>
+          <div class="fund-desc">Funding enables training clinical-grade machine learning models on real anonymized
             patient data — improving wound detection accuracy, complication prediction, and population-level trend
             analysis.</div>
         </div>
-        <div class="funding-card reveal">
-          <div class="funding-icon"></div>
-          <div class="funding-title">Healthcare Cost Reduction</div>
-          <div class="funding-desc">Preventing a single readmission saves an average of ₦2.5M in Nigeria or $15,000
-            internationally. Our automation analytics project preventing hundreds monthly at scale — representing
-            billions in system-wide savings.</div>
+        <div class="fund-card reveal">
+          <div class="fund-icon">💰</div>
+          <div class="fund-title">Healthcare Cost Reduction</div>
+          <div class="fund-desc">Preventing a single readmission saves an average of ₦2.5M in Nigeria or $15,000
+            internationally. Our system projects preventing hundreds monthly at scale — representing billions in
+            system-wide savings.</div>
         </div>
       </div>
 
-      <div class="glass reveal"
-        style="padding:2rem;text-align:center;background:linear-gradient(135deg,rgba(56,189,248,0.06),rgba(129,140,248,0.04))">
-        <h3 style="margin-bottom:0.5rem">The Opportunity</h3>
-        <p style="color:var(--color-text-sub);max-width:640px;margin:0 auto 1.5rem;line-height:1.8">
-          The global remote patient monitoring market is projected to reach <strong
-            style="color:var(--color-primary)">$175 billion by 2027</strong>. AfterCare 360 is positioned to capture a
-          significant portion of this — starting with post-surgical recovery, expanding into chronic disease management
-          and preventive care.
+      <div class="reveal"
+        style="margin-top:2rem;padding:2rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);text-align:center">
+        <h3 style="margin-bottom:0.6rem;font-size:1.2rem">The Opportunity</h3>
+        <p style="color:var(--text-sub);max-width:580px;margin:0 auto 1.5rem;line-height:1.8;font-size:0.9rem">
+          The global remote patient monitoring market is projected to reach <strong style="color:var(--gold)">$175
+            billion by 2027</strong>. AfterCare 360 is positioned to capture a significant portion of this — starting
+          with post-surgical recovery.
         </p>
-        <a href="doctor-dashboard.html" class="btn-primary">See the Technology &rarr;</a>
+        <a href="doctor-dashboard.html" class="btn btn-outline">See the Technology →</a>
       </div>
     </div>
   </section>
 
-  <!-- â”€â”€ CTA â”€â”€ -->
-  <section class="cta-section section">
+  <!-- ════ CTA ════ -->
+  <section class="section cta-block">
     <div class="container">
-      <div class="section-label" style="display:inline-flex;margin-bottom:1.5rem">ðŸš€ Experience Live Demo</div>
-      <h2>See AfterCare 360 <span class="text-gradient">in Action</span></h2>
-      <p>Explore the full system â€” patient monitoring interface, doctor command center, and AI analytics â€” all
-        running live.</p>
-      <div class="cta-buttons">
-        <a href="watch-os.html" class="btn-primary cta-btn">ðŸ‘¤ Patient View</a>
-        <a href="doctor-dashboard.html" class="btn-primary cta-btn"
-          style="background:linear-gradient(135deg,#818cf8,#6366f1)">ðŸ©º Doctor Dashboard</a>
-        <a href="help.html" class="btn-secondary cta-btn">â“ Patient Help Guide</a>
+      <div class="sec-label" style="margin:0 auto 1.5rem;display:inline-flex">🚀 Experience Live Demo</div>
+      <h2>See AfterCare 360 <em style="font-style:normal;color:var(--gold)">in Action</em></h2>
+      <p>Explore the full system — patient monitoring interface, doctor command center, and AI analytics — all running
+        live.</p>
+      <div class="cta-actions">
+        <a href="watch-os.html" class="btn btn-gold">👤 Patient View</a>
+        <a href="doctor-dashboard.html" class="btn btn-outline">🩺 Doctor Dashboard</a>
+        <a href="help.html" class="btn btn-ghost">❓ Patient Help</a>
       </div>
     </div>
   </section>
 
-  <!-- â”€â”€ Footer â”€â”€ -->
+  <!-- ════ FOOTER ════ -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-logo">AfterCare<span style="color:var(--color-primary)">360</span></div>
-      <p style="margin-bottom:0.5rem">Automated Recovery. Intelligent Care.</p>
+      <div class="footer-logo">AfterCare<span>360</span></div>
+      <p style="margin-bottom:0.4rem">Automated Recovery. Intelligent Care.</p>
       <p>© 2026 AfterCare 360. All rights reserved. | <a href="help.html">Patient Help</a></p>
     </div>
   </footer>
@@ -706,6 +1244,25 @@
 
   <script src="js/data-store.js"></script>
   <script src="js/main.js"></script>
+  <script>
+    // ── Navbar scroll ──
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // ── Mobile menu ──
+    document.getElementById('menu-toggle')?.addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('open');
+    });
+
+    // ── Scroll reveal ──
+    const revealEls = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); obs.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    revealEls.forEach(el => obs.observe(el));
+  </script>
+
 </body>
 
 </html>
